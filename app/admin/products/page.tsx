@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAllProducts, deleteProduct } from "@/lib/api";
+import { BASE_URL, getAllProducts, deleteProduct } from "@/lib/api";
 import { Plus, Edit3, Package, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
@@ -33,7 +33,7 @@ export default function AdminProductsPage() {
 
   const fetchProducts = async (p: number) => {
     setLoading(true);
-    const data = await getAllProducts(p);
+    const data = await getAllProducts(p, { includeInactive: true });
     setProducts(data.results || []);
     setCount(data.count || 0);
     setLoading(false);
@@ -102,7 +102,7 @@ export default function AdminProductsPage() {
                           : (typeof product.image === "string" ? product.image : null);
                         return imgUrl ? (
                           <img
-                            src={imgUrl.startsWith("http") ? imgUrl : `http://localhost:8000${imgUrl}`}
+                            src={imgUrl.startsWith("http") ? imgUrl : `${BASE_URL}${imgUrl}`}
                             className="w-full h-full object-cover"
                             alt={product.name}
                           />

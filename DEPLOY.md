@@ -6,11 +6,14 @@ Built as a standalone Next.js server (`output: "standalone"`) in a small Node im
 ```bash
 docker compose up -d --build
 # or manually:
-docker build --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.yessaretools.com -t yessare-front .
+docker build \
+  --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.yessaretools.com \
+  --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com \
+  -t yessare-front .
 docker run -d -p 3000:3000 yessare-front
 ```
 
-`NEXT_PUBLIC_API_BASE_URL` is **baked in at build time** — rebuild the image to change it.
+`NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` are **baked in at build time** — rebuild the image to change them.
 
 ## Reverse proxy
 Point your web domain (e.g. `yessaretools.com`) at the container on port 3000. Minimal nginx:

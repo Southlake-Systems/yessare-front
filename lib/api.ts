@@ -7,11 +7,17 @@ import { authFetch } from "./http";
 export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
 // lib/api.ts
-export async function getBrands(opts?: { shopOnly?: boolean }) {
+export async function getBrands(opts?: {
+  shopOnly?: boolean;
+  includeAll?: boolean;
+}) {
   try {
-    const url = opts?.shopOnly
-      ? `${BASE_URL}/brand/all/?shop=true`
-      : `${BASE_URL}/brand/all/`;
+    const query = opts?.shopOnly
+      ? "?shop=true"
+      : opts?.includeAll
+        ? "?all=true"
+        : "";
+    const url = `${BASE_URL}/brand/all/${query}`;
     const res = await authFetch(url, {
       cache: "no-store",
     });
@@ -148,9 +154,12 @@ export async function getHomeSections() {
 export async function liveSearch(q: string) {
   if (q.length < 2) return [];
 
-  const res = await authFetch(`${BASE_URL}/product/search/live/?q=${q}`, {
-    cache: "no-store",
-  });
+  const res = await authFetch(
+    `${BASE_URL}/product/search/live/?q=${encodeURIComponent(q)}`,
+    {
+      cache: "no-store",
+    }
+  );
 
   if (!res.ok) return [];
 
@@ -158,18 +167,29 @@ export async function liveSearch(q: string) {
 }
 
 export async function searchProducts(q: string) {
-  const res = await authFetch(`${BASE_URL}/product/search/?q=${q}`, {
-    cache: "no-store",
-  });
+  if (!q.trim()) return { results: [] };
+
+  const res = await authFetch(
+    `${BASE_URL}/product/search/?q=${encodeURIComponent(q.trim())}`,
+    {
+      cache: "no-store",
+    }
+  );
 
   if (!res.ok) return { results: [] };
 
   return res.json();
 }
 
-export async function getAllProducts(page: number = 1) {
+export async function getAllProducts(
+  page: number = 1,
+  opts?: { includeInactive?: boolean }
+) {
   try {
-    const res = await authFetch(`${BASE_URL}/product/?page=${page}`, {
+    const query = opts?.includeInactive
+      ? `?page=${page}&include_inactive=true`
+      : `?page=${page}`;
+    const res = await authFetch(`${BASE_URL}/product/${query}`, {
       cache: "no-store",
     });
 

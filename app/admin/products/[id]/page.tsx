@@ -60,7 +60,10 @@ export default function EditProductPage() {
 
   useEffect(() => {
     if (!id) return;
-    Promise.all([getProductDetails(id), getBrands()]).then(([product, brands]) => {
+    Promise.all([
+      getProductDetails(id),
+      getBrands({ includeAll: true }),
+    ]).then(([product, brands]) => {
       if (!product) { setLoading(false); return; }
 
       let brandId = "";

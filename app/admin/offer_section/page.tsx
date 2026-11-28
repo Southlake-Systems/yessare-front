@@ -205,7 +205,9 @@ export default function OfferSectionPage() {
   // --- FETCHERS ---
   const fetchSections = async () => {
     try {
-      const res = await authFetch(`${BASE_URL}/home/all/`);
+      const res = await authFetch(
+        `${BASE_URL}/home/all/?include_inactive=true`
+      );
       if (!res.ok) {
         console.error("Error fetching sections:", res.status);
         return;

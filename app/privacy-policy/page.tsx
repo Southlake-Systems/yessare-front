@@ -5,8 +5,8 @@ import { ShieldCheck, Lock, Eye, FileText, UserCheck, Cookie, ChevronRight, Chev
 import Link from "next/link";
 export default function PrivacyPolicyPage() {
   const lastUpdated = "April 26, 2026";
-  const storeAddress = "Yesare Tools, Chakkuvally, Kollam, Kerala, India - 690520";
-  const storeEmail = "support@yesare.com";
+  const storeAddress = "Yessare Tools, Chakkuvally, Kollam, Kerala, India - 690520";
+  const storeEmail = "support@yessaretools.com";
 
   const navItems = [
     "Information We Collect",
@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
       <section className="relative py-24 bg-slate-50 border-b border-slate-200 overflow-hidden">
         {/* Subtle Brand Pattern */}
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none uppercase font-black text-9xl flex items-center justify-center select-none">
-          Yesare Tools
+          Yessare Tools
         </div>
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -102,7 +102,7 @@ export default function PrivacyPolicyPage() {
             <div className="space-y-6">
               <UsageItem num="01" text="Seamless processing of industrial and domestic tool orders." />
               <UsageItem num="02" text="Direct communication for technical support and genuine spare parts." />
-              <UsageItem num="03" text="Refinement of the Yesare Supermarket digital user interface." />
+              <UsageItem num="03" text="Refinement of the Yessare Supermarket digital user interface." />
               <UsageItem num="04" text="Advanced fraud detection to protect your payment credentials." />
             </div>
           </PolicySection>
@@ -116,7 +116,7 @@ export default function PrivacyPolicyPage() {
               <div className="relative z-10">
                 <h4 className="text-yellow-500 font-black uppercase tracking-widest text-xs mb-3">Our Integrity Pledge</h4>
                 <p className="text-xl font-bold leading-snug">
-                  Yesare Tools <span className="underline decoration-yellow-500">never sells</span> your data to third-party brokers.
+                  Yessare Tools <span className="underline decoration-yellow-500">never sells</span> your data to third-party brokers.
                 </p>
                 <p className="mt-4 text-slate-400 text-sm leading-relaxed">
                   We only disclose information to authorized logistics partners (for shipping) and secure payment gateways required to finalize your transaction.
@@ -169,7 +169,7 @@ export default function PrivacyPolicyPage() {
 
       <div className="bg-slate-50 py-12 border-t border-slate-200">
         <div className="max-w-4xl mx-auto px-6 text-center text-xs font-bold text-slate-400 uppercase tracking-widest">
-          Copyright © 2026 Yesare Tools. All rights reserved.
+          Copyright © 2026 Yessare Tools. All rights reserved.
         </div>
       </div>
 

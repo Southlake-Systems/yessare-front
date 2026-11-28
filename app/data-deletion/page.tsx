@@ -8,7 +8,7 @@ export default function DataDeletionPage() {
         </h1>
 
         <p className="text-gray-600 mb-4">
-          At <span className="font-semibold">Your Company Name</span>, we respect your privacy and give you full control over your data.
+          At <span className="font-semibold">Yessare Tools</span>, we respect your privacy and give you full control over your data.
         </p>
 
         <h2 className="text-xl font-semibold mt-6 mb-2">
@@ -19,7 +19,7 @@ export default function DataDeletionPage() {
         </p>
 
         <ul className="list-disc pl-6 text-gray-600 space-y-2">
-          <li>Email us at <span className="font-medium">support@yourdomain.com</span></li>
+          <li>Email us at <span className="font-medium">support@yessaretools.com</span></li>
           <li>Include your registered email or account ID</li>
           <li>Write "Data Deletion Request" in the subject line</li>
         </ul>
@@ -68,7 +68,7 @@ export default function DataDeletionPage() {
         </h2>
         <p className="text-gray-600">
           If you have any questions, contact us at{" "}
-          <span className="font-medium">support@yourdomain.com</span>
+          <span className="font-medium">support@yessaretools.com</span>
         </p>
 
       </div>

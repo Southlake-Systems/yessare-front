@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, ChevronDown, Phone, ShoppingCart } from "lucide-react";
+import { Search, ChevronDown, Phone, ShoppingCart, UserRound } from "lucide-react";
 
 export default function ShopHeader() {
   const [query, setQuery] = useState("");
@@ -70,9 +70,13 @@ export default function ShopHeader() {
         {/* =====================================================
             SEARCH
         ====================================================== */}
-        <div className="relative flex h-11 min-w-0 flex-1">
+        <form
+          action="/search"
+          className="relative flex h-11 min-w-0 flex-1"
+        >
           <input
-            type="text"
+            type="search"
+            name="q"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search for tools, brands and more..."
@@ -96,6 +100,7 @@ export default function ShopHeader() {
           />
 
           <button
+            type="submit"
             aria-label="Search"
             className="
               absolute
@@ -115,7 +120,7 @@ export default function ShopHeader() {
           >
             <Search className="h-5 w-5" />
           </button>
-        </div>
+        </form>
 
         {/* =====================================================
             PHONE
@@ -136,6 +141,18 @@ export default function ShopHeader() {
 
         {/* Divider */}
         <div className="hidden h-10 w-px bg-slate-200 xl:block" />
+
+        {/* =====================================================
+            ACCOUNT
+        ====================================================== */}
+        <Link
+          href="/account"
+          className="hidden shrink-0 items-center gap-2 text-slate-800 transition hover:text-blue-600 sm:flex"
+          aria-label="Account"
+        >
+          <UserRound className="h-5 w-5" />
+          <span className="text-sm font-semibold">Account</span>
+        </Link>
 
         {/* =====================================================
             CART

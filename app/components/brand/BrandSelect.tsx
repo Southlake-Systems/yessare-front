@@ -19,7 +19,7 @@ export default function BrandSelect({ value, onChange }: Props) {
 
   useEffect(() => {
     const fetchBrands = async () => {
-      const data = await getBrands();
+      const data = await getBrands({ includeAll: true });
       setBrands(data);
       setLoading(false);
     };

@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Yessare storefront
 
-## Getting Started
+Next.js storefront and admin panel for Yessare Tools, backed by `tools-ecom-back`.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS 4
+- Django REST API with JWT auth
+- Google Identity Services for customer sign-in
+
+## Routes
+
+| Area | Routes |
+|---|---|
+| Storefront | `/`, `/shop`, `/product`, `/product/[slug]`, `/search`, `/brands/[brand_id]/product`, `/section/[id]` |
+| Customer | `/account/login`, `/account`, `/account/addresses` |
+| Admin | `/login`, `/admin/dashboard`, `/admin/products`, `/admin/brands`, `/admin/offer_section`, `/admin/bulk-upload` |
+| Compliance | `/privacy-policy`, `/data-deletion` |
+
+## Setup
 
 ```bash
+cp .env.example .env.local
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required environment:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The Google client must list the storefront origin under authorized JavaScript origins. The same client id is used by the API to verify the ID token.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev        # development server
+npm run build      # production build
+npm run start      # run the standalone build
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint (pre-existing baseline; enabled in CI later)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [PHASE0.md](./PHASE0.md) — customer auth, addresses, catalog/order foundation
+- [ROADMAP.md](./ROADMAP.md) — multi-phase plan through v1
+- [DEPLOY.md](./DEPLOY.md) — Docker deployment
 
-## Deploy on Vercel
+## Current boundaries
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Checkout, cart, Razorpay, delivery rates and order history UI are Phase 1–3 work. The admin panel manages the catalog; order management is next.

@@ -14,7 +14,7 @@ export default function BrandsPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        getBrands().then((d) => {
+        getBrands({ includeAll: true }).then((d) => {
             setBrands(d);
             setLoading(false);
         });
