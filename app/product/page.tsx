@@ -1,5 +1,7 @@
 import { getAllProducts } from "@/lib/api";
-import ProductCard from "@/app/components/ProductCard";
+import ProductCard, {
+  type ProductCardProduct,
+} from "@/app/components/ProductCard";
 import Link from "next/link";
 
 // 1. Updated type to reflect that searchParams is a Promise
@@ -14,7 +16,7 @@ export default async function ShopPage({
   
   const data = await getAllProducts(currentPage);
   
-  const products = data.results || [];
+  const products = (data.results || []) as ProductCardProduct[];
   const hasNext = !!data.next;
   const hasPrev = !!data.previous;
 
@@ -23,8 +25,8 @@ export default async function ShopPage({
       <h1 className="text-3xl font-black mb-8">All Products</h1>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-        {products.map((product: any) => (
-          <ProductCard  key={product.id} product={product} />
+        {products.map((product: ProductCardProduct) => (
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
 

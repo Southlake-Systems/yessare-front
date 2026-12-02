@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  addAdminShipmentEvent,
   downloadAdminInvoice,
   getAdminOrder,
+  saveAdminShipment,
   updateAdminOrderStatus,
   type OrderDetail,
 } from "@/lib/orders";
@@ -25,6 +27,9 @@ const STATUS_LABELS: Record<string, string> = {
   refunded: "Refunded",
   rto: "Returned to origin",
   payment_failed: "Payment failed",
+  pending: "Pending",
+  picked_up: "Picked up",
+  in_transit: "In transit",
 };
 
 const NEXT_STATUSES: Record<string, string[]> = {
@@ -34,6 +39,16 @@ const NEXT_STATUSES: Record<string, string[]> = {
   shipped: ["out_for_delivery"],
   out_for_delivery: ["delivered"],
 };
+
+const SHIPMENT_STATUSES = [
+  "pending",
+  "picked_up",
+  "in_transit",
+  "out_for_delivery",
+  "delivered",
+  "rto",
+  "cancelled",
+];
 
 function inr(value: string | number) {
   return `₹${Number(value || 0).toLocaleString("en-IN", {
@@ -53,6 +68,16 @@ export default function AdminOrderDetailPage() {
   const [note, setNote] = useState("");
   const [nextStatus, setNextStatus] = useState("");
 
+  const [carrier, setCarrier] = useState("");
+  const [service, setService] = useState("");
+  const [trackingNumber, setTrackingNumber] = useState("");
+  const [shipmentStatus, setShipmentStatus] = useState("pending");
+  const [shipmentNotes, setShipmentNotes] = useState("");
+  const [eventStatus, setEventStatus] = useState("in_transit");
+  const [eventLocation, setEventLocation] = useState("");
+  const [eventNote, setEventNote] = useState("");
+  const [shipmentSaving, setShipmentSaving] = useState(false);
+
   const load = useCallback(async () => {
     if (!id) return;
     setLoading(true);
@@ -60,6 +85,11 @@ export default function AdminOrderDetailPage() {
       const data = await getAdminOrder(id);
       setOrder(data);
       setNextStatus(NEXT_STATUSES[data.status]?.[0] || "");
+      setCarrier(data.shipment?.carrier ?? "");
+      setService(data.shipment?.service ?? "");
+      setTrackingNumber(data.shipment?.tracking_number ?? "");
+      setShipmentStatus(data.shipment?.status ?? "pending");
+      setShipmentNotes(data.shipment?.notes ?? "");
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load order.");
@@ -89,6 +119,53 @@ export default function AdminOrderDetailPage() {
       setError(err instanceof Error ? err.message : "Could not update status.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleShipmentSave = async () => {
+    if (!order) return;
+    setShipmentSaving(true);
+    setError(null);
+    try {
+      const updated = await saveAdminShipment(order.id, {
+        carrier,
+        service,
+        tracking_number: trackingNumber,
+        status: shipmentStatus,
+        notes: shipmentNotes,
+      });
+      setOrder((current) =>
+        current ? { ...current, shipment: updated } : current
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save shipment.");
+    } finally {
+      setShipmentSaving(false);
+    }
+  };
+
+  const handleShipmentEvent = async () => {
+    if (!order) return;
+    setShipmentSaving(true);
+    setError(null);
+    try {
+      const updated = await addAdminShipmentEvent(order.id, {
+        status: eventStatus,
+        location: eventLocation,
+        note: eventNote,
+      });
+      setOrder((current) =>
+        current ? { ...current, shipment: updated } : current
+      );
+      setShipmentStatus(updated.status);
+      setEventLocation("");
+      setEventNote("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not add tracking event."
+      );
+    } finally {
+      setShipmentSaving(false);
     }
   };
 
@@ -305,6 +382,139 @@ export default function AdminOrderDetailPage() {
                 <p className="mt-5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
                   No further status updates for this order.
                 </p>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h2 className="font-black uppercase tracking-wide text-slate-500">
+                Shipment / tracking
+              </h2>
+
+              {ready && !isAdmin ? (
+                <div className="mt-3 text-sm text-slate-600">
+                  {order.shipment ? (
+                    <>
+                      <p className="font-bold text-slate-800">
+                        {order.shipment.carrier}
+                        {order.shipment.tracking_number
+                          ? ` · ${order.shipment.tracking_number}`
+                          : ""}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400">
+                        {STATUS_LABELS[order.shipment.status] ||
+                          order.shipment.status}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-slate-400">
+                      No shipment created yet.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  <input
+                    value={carrier}
+                    onChange={(e) => setCarrier(e.target.value)}
+                    placeholder="Carrier (e.g. Shiprocket, Delhivery)"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  />
+                  <input
+                    value={service}
+                    onChange={(e) => setService(e.target.value)}
+                    placeholder="Service (optional)"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  />
+                  <input
+                    value={trackingNumber}
+                    onChange={(e) => setTrackingNumber(e.target.value)}
+                    placeholder="Tracking / AWB number"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  />
+                  <select
+                    value={shipmentStatus}
+                    onChange={(e) => setShipmentStatus(e.target.value)}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  >
+                    {SHIPMENT_STATUSES.map((value) => (
+                      <option key={value} value={value}>
+                        {STATUS_LABELS[value] || value}
+                      </option>
+                    ))}
+                  </select>
+                  <textarea
+                    value={shipmentNotes}
+                    onChange={(e) => setShipmentNotes(e.target.value)}
+                    rows={2}
+                    placeholder="Shipment notes"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  />
+                  <button
+                    onClick={handleShipmentSave}
+                    disabled={shipmentSaving || !carrier}
+                    className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-black disabled:opacity-50"
+                  >
+                    {shipmentSaving ? "Saving…" : "Save shipment"}
+                  </button>
+
+                  {order.shipment && (
+                    <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                        Add tracking event
+                      </p>
+                      <select
+                        value={eventStatus}
+                        onChange={(e) => setEventStatus(e.target.value)}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                      >
+                        {SHIPMENT_STATUSES.map((value) => (
+                          <option key={value} value={value}>
+                            {STATUS_LABELS[value] || value}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        value={eventLocation}
+                        onChange={(e) => setEventLocation(e.target.value)}
+                        placeholder="Location"
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                      />
+                      <input
+                        value={eventNote}
+                        onChange={(e) => setEventNote(e.target.value)}
+                        placeholder="Note"
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                      />
+                      <button
+                        onClick={handleShipmentEvent}
+                        disabled={shipmentSaving}
+                        className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      >
+                        Add event
+                      </button>
+                    </div>
+                  )}
+
+                  {order.shipment && order.shipment.events.length > 0 && (
+                    <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                        Events
+                      </p>
+                      {order.shipment.events.map((event) => (
+                        <div key={event.id} className="text-xs text-slate-600">
+                          <span className="font-bold text-slate-800">
+                            {STATUS_LABELS[event.status] || event.status}
+                          </span>
+                          {event.location ? ` · ${event.location}` : ""}
+                          {event.note ? ` · ${event.note}` : ""}
+                          <span className="block text-slate-400">
+                            {new Date(event.created_at).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
             </section>
 

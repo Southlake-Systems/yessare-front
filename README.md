@@ -49,11 +49,13 @@ npm run lint       # eslint (pre-existing baseline; enabled in CI later)
 
 - [PHASE0.md](./PHASE0.md) — customer auth, addresses, catalog/order foundation
 - [PHASE1.md](./PHASE1.md) — cart, COD checkout, order history and admin fulfillment
+- [PHASE3.md](./PHASE3.md) — delivery zones, serviceability and shipment tracking
 - [ROADMAP.md](./ROADMAP.md) — multi-phase plan through v1
 - [DEPLOY.md](./DEPLOY.md) — Docker deployment
 
 ## Current boundaries
 
-COD checkout, customer order history and admin fulfillment are live. Razorpay
-(Phase 2), real courier rates/tracking (Phase 3), returns/reviews/coupons
-(Phase 4) and the final security/SEO hardening (Phase 5) are next.
+COD checkout, customer order history, admin fulfillment, delivery zones,
+pincode serviceability and manual shipment tracking are live. Razorpay
+(Phase 2), carrier API integration, returns/reviews/coupons (Phase 4) and the
+final security/SEO hardening (Phase 5) are next.

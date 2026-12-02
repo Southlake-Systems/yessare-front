@@ -24,6 +24,9 @@ const STATUS_LABELS: Record<string, string> = {
   refunded: "Refunded",
   rto: "Returned to origin",
   payment_failed: "Payment failed",
+  pending: "Pending",
+  picked_up: "Picked up",
+  in_transit: "In transit",
 };
 
 function inr(value: string | number) {
@@ -189,6 +192,44 @@ export default function AccountOrderDetailPage() {
               ))}
             </ol>
           </section>
+
+          {order.shipment && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="text-sm font-black uppercase tracking-wide text-slate-500">
+                Shipment tracking
+              </h2>
+              <p className="mt-3 text-sm font-bold text-slate-800">
+                {order.shipment.carrier}
+                {order.shipment.service ? ` · ${order.shipment.service}` : ""}
+                {order.shipment.tracking_number
+                  ? ` · ${order.shipment.tracking_number}`
+                  : ""}
+              </p>
+              {order.shipment.events.length > 0 ? (
+                <ol className="mt-4 space-y-4">
+                  {order.shipment.events.map((event) => (
+                    <li key={event.id} className="flex gap-3">
+                      <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-600" />
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">
+                          {STATUS_LABELS[event.status] || event.status}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          {new Date(event.created_at).toLocaleString("en-IN")}
+                          {event.location ? ` · ${event.location}` : ""}
+                          {event.note ? ` · ${event.note}` : ""}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="mt-2 text-xs text-slate-400">
+                  Tracking updates will appear here once the shipment moves.
+                </p>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="h-fit space-y-6">

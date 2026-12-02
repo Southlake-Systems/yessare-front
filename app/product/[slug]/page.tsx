@@ -2,6 +2,7 @@ import { getProduct } from "@/lib/api";
 import ProductGallery from "@/app/components/product/ProductGallery";
 import ProductInfo from "@/app/components/product/ProductInfo";
 import ProductActions from "@/app/components/product/ProductActions";
+import PincodeChecker from "@/app/components/shipping/PincodeChecker";
 import Link from "next/link";
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,6 +48,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             
             <div className="mt-8 pt-8 border-t border-gray-100">
               <ProductActions product={product} />
+              <PincodeChecker
+                subtotal={Number(product.price?.selling_price ?? 0)}
+              />
             </div>
           </div>
         </div>

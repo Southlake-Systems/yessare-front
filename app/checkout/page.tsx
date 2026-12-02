@@ -138,6 +138,10 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async () => {
     if (!addressId || !fulfillment || !quote || placing) return;
+    if (quote.shipping_option && !quote.shipping_option.cod_available) {
+      setError("Cash on delivery is not available for this pincode.");
+      return;
+    }
 
     setPlacing(true);
     setError(null);
@@ -193,7 +197,10 @@ export default function CheckoutPage() {
   }
 
   const selectedAddress = addresses.find((a) => a.id === addressId);
-  const canPlace = Boolean(quote && !quote.issues.length && addressId);
+  const codAvailable = quote?.shipping_option?.cod_available ?? true;
+  const canPlace = Boolean(
+    quote && !quote.issues.length && addressId && codAvailable
+  );
 
   return (
     <div className="min-h-screen bg-[#fafafa]">
@@ -302,6 +309,7 @@ export default function CheckoutPage() {
                         </span>
                         <span className="block text-xs text-slate-500">
                           {option.eta}
+                          {option.zone_name ? ` · ${option.zone_name}` : ""}
                           {option.note ? ` · ${option.note}` : ""}
                         </span>
                       </span>
@@ -320,22 +328,25 @@ export default function CheckoutPage() {
                 3. Payment
               </h2>
 
-              <label className="mt-4 flex items-start gap-3 rounded-xl border border-blue-500 bg-blue-50/50 p-4 ring-1 ring-blue-500">
-                <input
-                  type="radio"
-                  checked
-                  readOnly
-                  className="mt-1"
-                />
-                <span>
-                  <span className="block text-sm font-bold text-slate-900">
-                    Cash on delivery
+              {codAvailable ? (
+                <label className="mt-4 flex items-start gap-3 rounded-xl border border-blue-500 bg-blue-50/50 p-4 ring-1 ring-blue-500">
+                  <input type="radio" checked readOnly className="mt-1" />
+                  <span>
+                    <span className="block text-sm font-bold text-slate-900">
+                      Cash on delivery
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      Pay when your order is delivered or collected.
+                    </span>
                   </span>
-                  <span className="block text-xs text-slate-500">
-                    Pay when your order is delivered or collected.
-                  </span>
-                </span>
-              </label>
+                </label>
+              ) : (
+                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                  Cash on delivery is not available for this address. Online
+                  payment is not configured yet, so this order cannot be placed
+                  right now.
+                </div>
+              )}
 
               <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
                 Online payment with Razorpay is coming next. For now, orders

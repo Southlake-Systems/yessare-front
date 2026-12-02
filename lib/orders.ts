@@ -56,6 +56,8 @@ export type ShippingOption = {
   fee: string;
   eta: string;
   note: string;
+  zone_name: string;
+  cod_available: boolean;
 };
 
 export type CheckoutOptions = {
@@ -103,6 +105,28 @@ export type OrderStatusEvent = {
   created_at: string;
 };
 
+export type ShipmentEvent = {
+  id: number;
+  status: string;
+  location: string;
+  note: string;
+  created_at: string;
+};
+
+export type Shipment = {
+  id: number;
+  carrier: string;
+  service: string;
+  tracking_number: string;
+  status: string;
+  shipped_at: string | null;
+  delivered_at: string | null;
+  notes: string;
+  events: ShipmentEvent[];
+  created_at: string;
+  updated_at: string;
+};
+
 export type OrderShippingAddress = {
   contact_name: string;
   phone: string;
@@ -129,6 +153,7 @@ export type OrderDetail = {
   shipping_address: OrderShippingAddress;
   items: OrderItem[];
   status_events: OrderStatusEvent[];
+  shipment: Shipment | null;
   subtotal: string;
   discount_total: string;
   tax_total: string;
@@ -393,4 +418,53 @@ export async function downloadAdminInvoice(number: string) {
     `${API_BASE}/orders/${encodeURIComponent(number)}/invoice/`
   );
   await downloadBlob(res, `invoice-${number}.pdf`);
+}
+
+export async function getAdminShipment(
+  orderId: number | string
+): Promise<Shipment | null> {
+  const res = await authFetch(
+    `${API_BASE}/orders/admin/${orderId}/shipment/`,
+    { cache: "no-store" }
+  );
+  const data = await parse<{ shipment: Shipment | null }>(res);
+  return data.shipment;
+}
+
+export async function saveAdminShipment(
+  orderId: number | string,
+  payload: {
+    carrier?: string;
+    service?: string;
+    tracking_number?: string;
+    status?: string;
+    notes?: string;
+  }
+): Promise<Shipment> {
+  const res = await authFetch(
+    `${API_BASE}/orders/admin/${orderId}/shipment/`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const data = await parse<{ shipment: Shipment }>(res);
+  return data.shipment;
+}
+
+export async function addAdminShipmentEvent(
+  orderId: number | string,
+  payload: { status: string; location?: string; note?: string }
+): Promise<Shipment> {
+  const res = await authFetch(
+    `${API_BASE}/orders/admin/${orderId}/shipment/events/`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const data = await parse<{ shipment: Shipment }>(res);
+  return data.shipment;
 }

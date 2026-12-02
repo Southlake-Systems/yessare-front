@@ -17,7 +17,7 @@ type PriceObject = {
   selling_price?: number | string | null;
 };
 
-type Product = {
+export type ProductCardProduct = {
   id: string | number;
   name: string;
   price?: number | string | PriceObject | null;
@@ -27,7 +27,7 @@ type Product = {
   brand?: string;
 };
 
-function resolveImage(product: Product): string | null {
+function resolveImage(product: ProductCardProduct): string | null {
   if (product.thumbnail) {
     return product.thumbnail.startsWith("http")
       ? product.thumbnail
@@ -44,7 +44,11 @@ function resolveImage(product: Product): string | null {
   return candidate.startsWith("http") ? candidate : `${BASE_URL}${candidate}`;
 }
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({
+  product,
+}: {
+  product: ProductCardProduct;
+}) {
   const { addItem } = useCart();
   const [adding, setAdding] = useState(false);
 
