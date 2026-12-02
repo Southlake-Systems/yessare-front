@@ -24,7 +24,7 @@ export type ProductCardProduct = {
   originalPrice?: number | string | null;
   image?: string | ProductImage[] | null;
   thumbnail?: string | null;
-  brand?: string;
+  brand?: string | { name?: string } | null;
 };
 
 function resolveImage(product: ProductCardProduct): string | null {

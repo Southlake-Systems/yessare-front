@@ -96,7 +96,8 @@ export default function AccountPage() {
           />
           <AccountCard
             title="Wishlist"
-            description="Save tools for later. Coming in a later release."
+            description="Tools you saved for later."
+            href="/account/wishlist"
           />
           <AccountCard
             title="Support"

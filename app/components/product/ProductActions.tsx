@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/app/components/cart/CartProvider";
+import WishlistButton from "@/app/components/wishlist/WishlistButton";
 import { isCustomerLoggedIn } from "@/lib/customerAuth";
 
 type Product = {
@@ -58,13 +59,7 @@ export default function ProductActions({ product }: Props) {
         {busy === "cart" ? "Adding…" : "Add to cart"}
       </button>
 
-      <button
-        type="button"
-        className="text-xl px-2"
-        title="Wishlist is coming in Phase 4"
-      >
-        ♡
-      </button>
+      <WishlistButton productId={product.id} />
     </div>
   );
 }

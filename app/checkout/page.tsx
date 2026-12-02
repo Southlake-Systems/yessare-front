@@ -11,6 +11,7 @@ import {
   getCheckoutOptions,
   getCheckoutQuote,
   placeOrder,
+  validateCoupon,
   type CheckoutQuote,
   type ShippingOption,
 } from "@/lib/orders";
@@ -48,6 +49,11 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const [couponDescription, setCouponDescription] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
   const idempotencyKey = useRef<string>("");
 
   if (!idempotencyKey.current) {
@@ -114,6 +120,7 @@ export default function CheckoutPage() {
       address_id: addressId,
       fulfillment_type: fulfillment,
       payment_method: "cod",
+      coupon_code: appliedCoupon || undefined,
     })
       .then((data) => {
         if (!cancelled) {
@@ -134,7 +141,34 @@ export default function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [addressId, fulfillment]);
+  }, [addressId, fulfillment, appliedCoupon]);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+
+    setCouponLoading(true);
+    setCouponError(null);
+    try {
+      const data = await validateCoupon(code);
+      setAppliedCoupon(data.code);
+      setCouponDescription(data.description);
+      setCouponInput(data.code);
+    } catch (err) {
+      setAppliedCoupon("");
+      setCouponDescription("");
+      setCouponError(err instanceof Error ? err.message : "Invalid coupon.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon("");
+    setCouponDescription("");
+    setCouponInput("");
+    setCouponError(null);
+  };
 
   const handlePlaceOrder = async () => {
     if (!addressId || !fulfillment || !quote || placing) return;
@@ -152,6 +186,7 @@ export default function CheckoutPage() {
         fulfillment_type: fulfillment,
         payment_method: "cod",
         customer_note: note,
+        coupon_code: appliedCoupon || undefined,
         idempotency_key: idempotencyKey.current,
       });
       await refresh();
@@ -395,9 +430,62 @@ export default function CheckoutPage() {
               ))}
             </div>
 
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                Coupon
+              </p>
+              <div className="mt-2 flex gap-2">
+                <input
+                  value={couponInput}
+                  onChange={(e) =>
+                    setCouponInput(e.target.value.toUpperCase())
+                  }
+                  placeholder="Coupon code"
+                  disabled={Boolean(appliedCoupon)}
+                  className="input"
+                  aria-label="Coupon code"
+                />
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    onClick={removeCoupon}
+                    className="shrink-0 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={couponLoading || !couponInput.trim()}
+                    className="shrink-0 rounded-lg bg-slate-900 px-4 text-xs font-bold text-white hover:bg-black disabled:opacity-50"
+                  >
+                    {couponLoading ? "Checking…" : "Apply"}
+                  </button>
+                )}
+              </div>
+              {appliedCoupon && (
+                <p className="mt-2 text-xs font-semibold text-emerald-700">
+                  {appliedCoupon} applied
+                  {couponDescription ? ` · ${couponDescription}` : ""}
+                </p>
+              )}
+              {couponError && (
+                <p className="mt-2 text-xs text-red-600">{couponError}</p>
+              )}
+            </div>
+
             <div className="mt-4 space-y-2 text-sm">
               <Row label="Subtotal" value={quote?.subtotal ?? cart.subtotal} />
               <Row label="GST included" value={quote?.tax_total ?? cart.tax_total} />
+              {quote && Number(quote.discount_total) > 0 && (
+                <div className="flex justify-between font-semibold text-emerald-700">
+                  <span>
+                    Discount{quote.coupon_code ? ` (${quote.coupon_code})` : ""}
+                  </span>
+                  <span>- {inr(quote.discount_total)}</span>
+                </div>
+              )}
               <Row
                 label="Shipping"
                 value={

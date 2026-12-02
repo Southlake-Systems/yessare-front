@@ -3,6 +3,7 @@ import ProductGallery from "@/app/components/product/ProductGallery";
 import ProductInfo from "@/app/components/product/ProductInfo";
 import ProductActions from "@/app/components/product/ProductActions";
 import PincodeChecker from "@/app/components/shipping/PincodeChecker";
+import ProductReviews from "@/app/components/product/ProductReviews";
 import Link from "next/link";
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -54,6 +55,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </div>
           </div>
         </div>
+
+        <ProductReviews productId={product.id} />
       </div>
     </main>
   );

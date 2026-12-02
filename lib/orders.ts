@@ -1,5 +1,6 @@
 import { authFetch } from "./http";
 import { CUSTOMER_BASE_URL, customerFetch } from "./customerAuth";
+import type { ReturnRequest, ReturnableItem } from "./returns";
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
@@ -73,12 +74,21 @@ export type CheckoutQuote = {
   tax_total: string;
   tax_payable: string;
   discount_total: string;
+  coupon_code: string;
+  coupon_description: string;
   shipping_total: string;
   cod_fee: string;
   grand_total: string;
   currency: string;
   shipping_option: ShippingOption;
   issues: string[];
+};
+
+export type CouponValidation = {
+  valid: boolean;
+  code: string;
+  description: string;
+  discount_total: string;
 };
 
 export type OrderItem = {
@@ -154,6 +164,9 @@ export type OrderDetail = {
   items: OrderItem[];
   status_events: OrderStatusEvent[];
   shipment: Shipment | null;
+  returns: ReturnRequest[];
+  can_return: boolean;
+  returnable_items: ReturnableItem[];
   subtotal: string;
   discount_total: string;
   tax_total: string;
@@ -292,6 +305,7 @@ export async function getCheckoutQuote(payload: {
   address_id: number;
   fulfillment_type: string;
   payment_method?: string;
+  coupon_code?: string;
 }): Promise<CheckoutQuote> {
   const res = await customerFetch(
     `${CUSTOMER_BASE_URL}/orders/checkout/quote/`,
@@ -304,11 +318,24 @@ export async function getCheckoutQuote(payload: {
   return parse<CheckoutQuote>(res);
 }
 
+export async function validateCoupon(
+  code: string,
+  paymentMethod = "cod"
+): Promise<CouponValidation> {
+  const res = await customerFetch(`${CUSTOMER_BASE_URL}/coupons/validate/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code, payment_method: paymentMethod }),
+  });
+  return parse<CouponValidation>(res);
+}
+
 export async function placeOrder(payload: {
   address_id: number;
   fulfillment_type: string;
   payment_method: string;
   customer_note?: string;
+  coupon_code?: string;
   idempotency_key: string;
 }): Promise<OrderDetail> {
   const res = await customerFetch(`${CUSTOMER_BASE_URL}/orders/`, {

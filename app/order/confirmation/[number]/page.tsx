@@ -95,6 +95,14 @@ export default function OrderConfirmationPage() {
                   </span>
                 </div>
               ))}
+              {Number(order.discount_total) > 0 && (
+                <div className="flex justify-between text-sm font-semibold text-emerald-700">
+                  <span>
+                    Discount{order.coupon_code ? ` (${order.coupon_code})` : ""}
+                  </span>
+                  <span>- {inr(order.discount_total)}</span>
+                </div>
+              )}
               <div className="flex justify-between border-t border-slate-100 pt-3 text-base font-black text-slate-900">
                 <span>Total</span>
                 <span>{inr(order.grand_total)}</span>

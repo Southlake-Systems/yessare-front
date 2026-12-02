@@ -522,6 +522,12 @@ export default function AdminOrderDetailPage() {
               <div className="space-y-2 text-sm">
                 <Row label="Subtotal" value={inr(order.subtotal)} />
                 <Row label="GST included" value={inr(order.tax_total)} />
+                {Number(order.discount_total) > 0 && (
+                  <Row
+                    label={`Discount${order.coupon_code ? ` (${order.coupon_code})` : ""}`}
+                    value={`- ${inr(order.discount_total)}`}
+                  />
+                )}
                 <Row label="Shipping" value={inr(order.shipping_total)} />
                 {Number(order.cod_fee) > 0 && (
                   <Row label="COD fee" value={inr(order.cod_fee)} />

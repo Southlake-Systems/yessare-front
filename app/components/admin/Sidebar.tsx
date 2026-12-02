@@ -11,6 +11,7 @@ import {
   PlusCircle,
   FileSpreadsheet,
   ShoppingBag,
+  RotateCcw,
   LogOut,
 } from "lucide-react";
 import { logout } from "@/lib/auth";
@@ -24,6 +25,7 @@ export default function Sidebar() {
   const navItems = [
     { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
     { label: "Orders", path: "/admin/orders", icon: ShoppingBag },
+    { label: "Returns", path: "/admin/returns", icon: RotateCcw },
     { label: "Products", path: "/admin/products", icon: Package },
     { label: "Brands", path: "/admin/brands/view_brands", icon: Layers },
     // { label: "Add Brands", path: "/admin/add_brands", icon: PlusCircle },

@@ -27,6 +27,11 @@ const STATUS_LABELS: Record<string, string> = {
   pending: "Pending",
   picked_up: "Picked up",
   in_transit: "In transit",
+  requested: "Return requested",
+  approved: "Return approved",
+  rejected: "Return rejected",
+  pickup_scheduled: "Pickup scheduled",
+  received: "Return received",
 };
 
 function inr(value: string | number) {
@@ -193,6 +198,44 @@ export default function AccountOrderDetailPage() {
             </ol>
           </section>
 
+          {order.returns.length > 0 && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="text-sm font-black uppercase tracking-wide text-slate-500">
+                Returns
+              </h2>
+              <div className="mt-4 space-y-3">
+                {order.returns.map((ret) => (
+                  <div
+                    key={ret.id}
+                    className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-bold text-slate-800">
+                        {STATUS_LABELS[ret.status] || ret.status}
+                      </span>
+                      {Number(ret.refund_amount) > 0 && (
+                        <span className="font-bold text-emerald-700">
+                          {inr(ret.refund_amount)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-slate-600">{ret.reason}</p>
+                    {ret.items.map((item) => (
+                      <p key={item.id} className="mt-1 text-xs text-slate-400">
+                        {item.product_name} × {item.quantity}
+                      </p>
+                    ))}
+                    {ret.admin_note && (
+                      <p className="mt-1 text-xs text-slate-500">
+                        Note: {ret.admin_note}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {order.shipment && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6">
               <h2 className="text-sm font-black uppercase tracking-wide text-slate-500">
@@ -256,6 +299,12 @@ export default function AccountOrderDetailPage() {
             <div className="space-y-2 text-sm">
               <Row label="Subtotal" value={inr(order.subtotal)} />
               <Row label="GST included" value={inr(order.tax_total)} />
+              {Number(order.discount_total) > 0 && (
+                <Row
+                  label={`Discount${order.coupon_code ? ` (${order.coupon_code})` : ""}`}
+                  value={`- ${inr(order.discount_total)}`}
+                />
+              )}
               <Row label="Shipping" value={inr(order.shipping_total)} />
               {Number(order.cod_fee) > 0 && (
                 <Row label="COD fee" value={inr(order.cod_fee)} />
@@ -275,6 +324,15 @@ export default function AccountOrderDetailPage() {
             >
               Download invoice
             </button>
+
+            {order.can_return && (
+              <Link
+                href={`/account/orders/${order.number}/return`}
+                className="block w-full rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-bold text-white hover:bg-black"
+              >
+                Request a return
+              </Link>
+            )}
 
             {order.is_cancellable && (
               <button
