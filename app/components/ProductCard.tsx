@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { IconShoppingCartPlus } from "@tabler/icons-react";
 import { BASE_URL } from "@/lib/api";
+import { useCart } from "@/app/components/cart/CartProvider";
 
 type ProductImage = {
   id?: number;
@@ -43,10 +45,22 @@ function resolveImage(product: Product): string | null {
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const { addItem } = useCart();
+  const [adding, setAdding] = useState(false);
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log("Added to cart:", product.id);
+    if (adding) return;
+
+    setAdding(true);
+    try {
+      await addItem(product.id);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not add to cart.");
+    } finally {
+      setAdding(false);
+    }
   };
 
   const priceObject =
@@ -120,12 +134,13 @@ export default function ProductCard({ product }: { product: Product }) {
       {/* Button */}
       <button
         onClick={handleAddToCart}
+        disabled={adding}
         className="mt-4 w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-xs font-bold py-3 rounded-xl
                      md:opacity-0 md:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0
-                     hover:bg-yellow-500 hover:text-black transition-all duration-300 shadow-md"
+                     hover:bg-yellow-500 hover:text-black transition-all duration-300 shadow-md disabled:opacity-60"
       >
         <IconShoppingCartPlus size={16} />
-        ADD TO CART
+        {adding ? "ADDING…" : "ADD TO CART"}
       </button>
     </Link>
   );

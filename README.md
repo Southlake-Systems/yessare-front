@@ -13,9 +13,9 @@ Next.js storefront and admin panel for Yessare Tools, backed by `tools-ecom-back
 
 | Area | Routes |
 |---|---|
-| Storefront | `/`, `/shop`, `/product`, `/product/[slug]`, `/search`, `/brands/[brand_id]/product`, `/section/[id]` |
-| Customer | `/account/login`, `/account`, `/account/addresses` |
-| Admin | `/login`, `/admin/dashboard`, `/admin/products`, `/admin/brands`, `/admin/offer_section`, `/admin/bulk-upload` |
+| Storefront | `/`, `/shop`, `/product`, `/product/[slug]`, `/search`, `/brands/[brand_id]/product`, `/section/[id]`, `/cart`, `/checkout`, `/order/confirmation/[number]` |
+| Customer | `/account/login`, `/account`, `/account/addresses`, `/account/orders` |
+| Admin | `/login`, `/admin/dashboard`, `/admin/orders`, `/admin/products`, `/admin/brands`, `/admin/offer_section`, `/admin/bulk-upload` |
 | Compliance | `/privacy-policy`, `/data-deletion` |
 
 ## Setup
@@ -48,9 +48,12 @@ npm run lint       # eslint (pre-existing baseline; enabled in CI later)
 ## Docs
 
 - [PHASE0.md](./PHASE0.md) — customer auth, addresses, catalog/order foundation
+- [PHASE1.md](./PHASE1.md) — cart, COD checkout, order history and admin fulfillment
 - [ROADMAP.md](./ROADMAP.md) — multi-phase plan through v1
 - [DEPLOY.md](./DEPLOY.md) — Docker deployment
 
 ## Current boundaries
 
-Checkout, cart, Razorpay, delivery rates and order history UI are Phase 1–3 work. The admin panel manages the catalog; order management is next.
+COD checkout, customer order history and admin fulfillment are live. Razorpay
+(Phase 2), real courier rates/tracking (Phase 3), returns/reviews/coupons
+(Phase 4) and the final security/SEO hardening (Phase 5) are next.

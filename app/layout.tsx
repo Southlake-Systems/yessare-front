@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Barlow } from 'next/font/google';
+import { CartProvider } from "./components/cart/CartProvider";
 
 const barlow = Barlow({ 
   subsets: ['latin'],
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="bg-background text-textPrimary  scrollbar-hide overflow-y-scroll">
-        {children}   
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );

@@ -17,9 +17,15 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin/dashboard", request.url));
   }
 
-  // Customer account area — login page stays public.
+  // Customer account, cart and checkout — login page stays public.
   const isLoginPage = pathname === "/account/login";
-  if (pathname.startsWith("/account") && !isLoginPage && !customerToken) {
+  const isCustomerArea =
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/cart") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/order");
+
+  if (isCustomerArea && !isLoginPage && !customerToken) {
     const url = new URL("/account/login", request.url);
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
@@ -33,5 +39,16 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login", "/account/:path*", "/account"],
+  matcher: [
+    "/admin/:path*",
+    "/login",
+    "/account/:path*",
+    "/account",
+    "/cart/:path*",
+    "/cart",
+    "/checkout/:path*",
+    "/checkout",
+    "/order/:path*",
+    "/order",
+  ],
 };

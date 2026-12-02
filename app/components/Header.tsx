@@ -4,9 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, ChevronDown, Phone, ShoppingCart, UserRound } from "lucide-react";
+import { useCart } from "@/app/components/cart/CartProvider";
 
 export default function ShopHeader() {
   const [query, setQuery] = useState("");
+  const { itemCount } = useCart();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white">
@@ -191,7 +193,7 @@ export default function ShopHeader() {
                 text-slate-950
               "
             >
-              0
+              {itemCount}
             </span>
           </div>
 

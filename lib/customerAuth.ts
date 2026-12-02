@@ -70,6 +70,9 @@ export function logoutCustomer() {
   deleteCookie(ACCESS_COOKIE);
   deleteCookie(REFRESH_COOKIE);
   deleteCookie(PROFILE_COOKIE);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("yessare:auth-changed"));
+  }
 }
 
 export async function loginWithGoogle(credential: string): Promise<Customer> {
@@ -104,6 +107,9 @@ export async function loginWithGoogle(credential: string): Promise<Customer> {
   writeCookie(ACCESS_COOKIE, data.access, ACCESS_MAX_AGE);
   writeCookie(REFRESH_COOKIE, data.refresh, REFRESH_MAX_AGE);
   writeCookie(PROFILE_COOKIE, JSON.stringify(data.customer), ACCESS_MAX_AGE);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("yessare:auth-changed"));
+  }
   return data.customer;
 }
 

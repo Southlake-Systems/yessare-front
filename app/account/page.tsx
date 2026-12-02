@@ -86,7 +86,8 @@ export default function AccountPage() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <AccountCard
             title="Orders"
-            description="Order history and tracking will appear here once checkout goes live."
+            description="Order history, tracking and invoices."
+            href="/account/orders"
           />
           <AccountCard
             title="Addresses"
@@ -95,7 +96,7 @@ export default function AccountPage() {
           />
           <AccountCard
             title="Wishlist"
-            description="Save tools for later. Coming with the cart release."
+            description="Save tools for later. Coming in a later release."
           />
           <AccountCard
             title="Support"
