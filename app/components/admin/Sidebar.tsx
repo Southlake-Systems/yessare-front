@@ -10,6 +10,9 @@ import {
   Tag,
   PlusCircle,
   FileSpreadsheet,
+  Images,
+  PackageCheck,
+  ShieldCheck,
   ShoppingBag,
   RotateCcw,
   LogOut,
@@ -31,7 +34,10 @@ export default function Sidebar() {
     // { label: "Add Brands", path: "/admin/add_brands", icon: PlusCircle },
     // { label: "Add Products", path: "/admin/upload", icon: Upload },
     { label: "Sections", path: "/admin/offer_section", icon: Tag },
-    { label: "Bulk Import", path: "/admin/bulk-upload", icon: FileSpreadsheet },
+    { label: "Stock Import", path: "/admin/stock-import", icon: PackageCheck },
+    { label: "Photo Inbox", path: "/admin/photo-inbox", icon: Images },
+    { label: "Template Import", path: "/admin/bulk-upload", icon: FileSpreadsheet },
+    { label: "Admin Access", path: "/admin/users", icon: ShieldCheck },
   ];
 
   return (

@@ -439,3 +439,475 @@ export type ImportJob = {
   results?: any[];
   errors?: { row: number; error: string }[];
 };
+
+// ── Supplier stock-report import ────────────────────────────────────────────
+
+export type CatalogImportStatus =
+  | "parsing"
+  | "preview_ready"
+  | "committing"
+  | "done"
+  | "failed";
+
+export type CatalogImportJob = {
+  id: number;
+  original_name: string;
+  source: string;
+  status: CatalogImportStatus;
+  total_rows: number;
+  valid_rows: number;
+  skipped_rows: number;
+  product_count: number;
+  duplicate_rows: number;
+  branded_count: number;
+  unbranded_count: number;
+  missing_price_count: number;
+  products_processed: number;
+  created_count: number;
+  updated_count: number;
+  failed_count: number;
+  images_total: number;
+  images_matched: number;
+  image_rows_matched: number;
+  image_rows_unmatched: number;
+  images_attached: number;
+  progress: number;
+  created_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  stats: Record<string, any>;
+  brand_summary: { brand: string; count: number }[];
+  unmatched_brands: {
+    candidate: string;
+    count: number;
+    samples: string[];
+  }[];
+  unmatched_images: string[];
+  errors: { row?: number; item?: string; error: string }[];
+};
+
+export type CatalogImportRow = {
+  id: number;
+  row_number: number;
+  row_numbers: number[];
+  item_code: string;
+  item_name: string;
+  group_key: string;
+  source_rows: number;
+  quantity: string;
+  rate: string | null;
+  rate_min: string | null;
+  rate_max: string | null;
+  rate_values: string[];
+  brand_id: number | null;
+  brand_name: string;
+  brand_alias: string;
+  brand_candidate: string;
+  brand_confidence: string;
+  brand_source: string;
+  status: "ready" | "unbranded" | "no_price" | "error" | "ignored";
+  issues: string[];
+  image_matched: boolean;
+  image_count: number;
+  product_id: number | null;
+};
+
+export async function createCatalogImport(
+  file: File,
+  images?: File | null
+) {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (images) formData.append("images", images);
+
+  const res = await authFetch(`${BASE_URL}/product/catalog-imports/`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || `Upload failed: ${res.status}`);
+  }
+  return data as {
+    success: boolean;
+    job: CatalogImportJob;
+    image_message: string | null;
+  };
+}
+
+export async function getCatalogImports() {
+  const res = await authFetch(`${BASE_URL}/product/catalog-imports/`, {
+    cache: "no-store",
+  });
+  if (!res.ok) return [] as CatalogImportJob[];
+  return res.json() as Promise<CatalogImportJob[]>;
+}
+
+export async function getCatalogImport(id: number) {
+  const res = await authFetch(`${BASE_URL}/product/catalog-imports/${id}/`, {
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || `Failed to fetch job ${id}`);
+  return data as CatalogImportJob;
+}
+
+export async function getCatalogImportRows(
+  id: number,
+  opts: {
+    status?: string;
+    unbranded?: boolean;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  } = {}
+) {
+  const params = new URLSearchParams();
+  if (opts.status) params.set("status", opts.status);
+  if (opts.unbranded) params.set("unbranded", "true");
+  if (opts.search) params.set("search", opts.search);
+  params.set("page", String(opts.page || 1));
+  params.set("page_size", String(opts.pageSize || 50));
+
+  const res = await authFetch(
+    `${BASE_URL}/product/catalog-imports/${id}/rows/?${params.toString()}`,
+    { cache: "no-store" }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Failed to load rows");
+  return data as {
+    count: number;
+    page: number;
+    page_size: number;
+    results: CatalogImportRow[];
+  };
+}
+
+export async function mapCatalogBrand(
+  id: number,
+  payload: { candidate: string; brand_id?: number; brand_name?: string }
+) {
+  const res = await authFetch(
+    `${BASE_URL}/product/catalog-imports/${id}/map-brand/`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not map brand");
+  return data as {
+    updated: number;
+    brand: { id: number; name: string };
+    job: CatalogImportJob;
+  };
+}
+
+export async function updateCatalogRow(
+  id: number,
+  rowId: number,
+  payload: { brand_id?: number | null; item_name?: string; rate?: string }
+) {
+  const res = await authFetch(
+    `${BASE_URL}/product/catalog-imports/${id}/rows/${rowId}/`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not update row");
+  return data as CatalogImportRow;
+}
+
+export async function commitCatalogImport(id: number) {
+  const res = await authFetch(
+    `${BASE_URL}/product/catalog-imports/${id}/commit/`,
+    { method: "POST" }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not start commit");
+  return data as { mode: string; job: CatalogImportJob };
+}
+
+export async function uploadCatalogImages(id: number, file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await authFetch(
+    `${BASE_URL}/product/catalog-imports/${id}/images/`,
+    { method: "POST", body: formData }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not match images");
+  return data as { images: Record<string, any>; job: CatalogImportJob };
+}
+
+// ── Photo inbox ─────────────────────────────────────────────────────────────
+
+export type PhotoSuggestion = {
+  id: number;
+  name: string;
+  brand: string;
+  score: number;
+  reason: string;
+};
+
+export type PhotoAsset = {
+  id: number;
+  original_name: string;
+  source: "zip" | "manual" | "brochure";
+  kind: "image" | "page";
+  status: "unassigned" | "suggested" | "assigned" | "ignored";
+  brochure_name: string;
+  page_number: number | null;
+  folder_hint: string;
+  page_text: string;
+  caption_text: string;
+  suggested_products: PhotoSuggestion[];
+  assigned_product: number | null;
+  assigned_product_name: string;
+  assigned_product_code: string;
+  thumbnail_url: string | null;
+  file_url: string | null;
+  created_at: string;
+};
+
+export type PhotoSummary = {
+  total: number;
+  unassigned: number;
+  suggested: number;
+  assigned: number;
+  ignored: number;
+  inbox: number;
+  sources: Record<string, number>;
+};
+
+export async function uploadPhotoAssets(files: File[], ocr = false) {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("files", file));
+  if (ocr) formData.append("ocr", "true");
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/upload/`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Photo upload failed");
+  return data as { result: Record<string, any>; summary: PhotoSummary };
+}
+
+export async function uploadBrochure(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/brochures/`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Brochure upload failed");
+  return data as { result: Record<string, any>; summary: PhotoSummary };
+}
+
+export async function getPhotoAssets(
+  opts: {
+    status?: string;
+    source?: string;
+    kind?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  } = {}
+) {
+  const params = new URLSearchParams();
+  if (opts.status) params.set("status", opts.status);
+  if (opts.source) params.set("source", opts.source);
+  if (opts.kind) params.set("kind", opts.kind);
+  if (opts.search) params.set("search", opts.search);
+  params.set("page", String(opts.page || 1));
+  params.set("page_size", String(opts.pageSize || 60));
+
+  const res = await authFetch(
+    `${BASE_URL}/product/photo-inbox/?${params.toString()}`,
+    { cache: "no-store" }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not load photos");
+  return data as {
+    count: number;
+    page: number;
+    page_size: number;
+    summary: PhotoSummary;
+    results: PhotoAsset[];
+  };
+}
+
+export async function assignPhotoAssets(assetIds: number[], productId: number) {
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/assign/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ asset_ids: assetIds, product_id: productId }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not assign photos");
+  return data as {
+    assigned: number;
+    product: { id: number; name: string };
+    summary: PhotoSummary;
+  };
+}
+
+export async function acceptPhotoSuggestions(
+  assetIds: number[] = [],
+  minScore = 0.9
+) {
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/accept/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ asset_ids: assetIds, min_score: minScore }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not accept suggestions");
+  return data as { assigned: number; summary: PhotoSummary };
+}
+
+export async function resuggestPhotoAssets(assetIds: number[] = []) {
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/resuggest/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ asset_ids: assetIds }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not re-run suggestions");
+  return data as { updated: number; summary: PhotoSummary };
+}
+
+export async function ignorePhotoAssets(assetIds: number[]) {
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/ignore/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ asset_ids: assetIds }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not ignore photos");
+  return data as { updated: number; summary: PhotoSummary };
+}
+
+export async function unassignPhotoAsset(assetId: number) {
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/unassign/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ asset_id: assetId }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not unassign photo");
+  return data as { summary: PhotoSummary };
+}
+
+export async function deletePhotoAssets(assetIds: number[]) {
+  const res = await authFetch(`${BASE_URL}/product/photo-inbox/delete/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ asset_ids: assetIds }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message || "Could not delete photos");
+  return data as { deleted: number; summary: PhotoSummary };
+}
+
+// ── Panel users / admin access ─────────────────────────────────────────────
+
+export type PanelUser = {
+  id: number;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  is_active: boolean;
+  is_staff: boolean;
+  is_superuser: boolean;
+  role: "admin" | "viewer" | "customer";
+  last_login: string | null;
+  date_joined: string;
+};
+
+export async function getPanelUsers() {
+  const res = await authFetch(`${BASE_URL}/auth/users/`, {
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.detail || "Could not load users");
+  return data as PanelUser[];
+}
+
+export async function createPanelUser(payload: {
+  username: string;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  password: string;
+  role: "admin" | "viewer";
+}) {
+  const res = await authFetch(`${BASE_URL}/auth/users/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail =
+      data?.detail ||
+      (typeof data === "object" ? JSON.stringify(data) : "Could not add user");
+    throw new Error(detail);
+  }
+  return data as PanelUser;
+}
+
+export async function updatePanelUser(
+  id: number,
+  payload: { role?: "admin" | "viewer"; is_active?: boolean; email?: string; first_name?: string; last_name?: string }
+) {
+  const res = await authFetch(`${BASE_URL}/auth/users/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.detail || "Could not update user");
+  return data as PanelUser;
+}
+
+export async function setPanelUserPassword(id: number, password: string) {
+  const res = await authFetch(`${BASE_URL}/auth/users/${id}/password/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail =
+      data?.password?.[0] ||
+      data?.detail ||
+      (typeof data === "object" ? JSON.stringify(data) : "Could not reset password");
+    throw new Error(detail);
+  }
+  return data as { success: boolean; username: string };
+}
+
+export async function searchPhotoProducts(query: string) {
+  if (query.trim().length < 2) return [] as {
+    id: number;
+    name: string;
+    brand: string;
+    code: string;
+  }[];
+  const res = await authFetch(
+    `${BASE_URL}/product/photo-inbox/products/?q=${encodeURIComponent(query)}`,
+    { cache: "no-store" }
+  );
+  if (!res.ok) return [];
+  return res.json() as Promise<
+    { id: number; name: string; brand: string; code: string }[]
+  >;
+}
