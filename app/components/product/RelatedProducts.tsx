@@ -1,26 +1,25 @@
 import ProductCard from "../ProductCard";
+import SectionHeader from "../ui/SectionHeader";
+import type { StoreProduct } from "@/lib/storefront";
 
-type Product = {
-  id: string | number;
-  name: string;
-  price?: number | null;
-  originalPrice?: number | null;
-  image?: string | null;
-  brand?: string;
-};
+export default function RelatedProducts({ items }: { items: StoreProduct[] }) {
+  if (!items.length) return null;
 
-export default function RelatedProducts({ items }: { items: Product[] }) {
   return (
-    <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-lg">
-      <h2 className="font-semibold text-lg sm:text-xl mb-4 sm:mb-6">
-        Related Product
-      </h2>
+    <section className="mt-12 border-t border-slate-100 pt-10">
+      <SectionHeader
+        eyebrow="Complete the kit"
+        title="You may also like"
+        description="Customers who bought this product often add these."
+        href="/shop"
+        linkLabel="Browse all"
+      />
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <ProductCard key={item.id} product={item} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

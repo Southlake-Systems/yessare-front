@@ -5,6 +5,8 @@ import Link from "next/link";
 import { IconShoppingCartPlus } from "@tabler/icons-react";
 import { BASE_URL } from "@/lib/api";
 import { useCart } from "@/app/components/cart/CartProvider";
+import RatingStars from "./ui/RatingStars";
+import PriceBlock from "./ui/PriceBlock";
 
 type ProductImage = {
   id?: number;
@@ -25,23 +27,53 @@ export type ProductCardProduct = {
   image?: string | ProductImage[] | null;
   thumbnail?: string | null;
   brand?: string | { name?: string } | null;
+  // Storefront fields
+  sellingPrice?: number;
+  mrp?: number;
+  discountPercent?: number | null;
+  brandName?: string;
+  ratingAverage?: number | null;
+  reviewCount?: number;
+  inStock?: boolean;
+  stock?: number;
+  is_in_stock?: boolean;
+  rating_average?: number | string | null;
+  review_count?: number | string | null;
 };
 
 function resolveImage(product: ProductCardProduct): string | null {
-  if (product.thumbnail) {
-    return product.thumbnail.startsWith("http")
-      ? product.thumbnail
-      : `${BASE_URL}${product.thumbnail}`;
-  }
-
-  const image = product.image;
-  const candidate = Array.isArray(image)
-    ? image[0]?.url ?? image[0]?.original ?? null
-    : image;
+  const candidate =
+    product.thumbnail ??
+    (Array.isArray(product.image)
+      ? product.image[0]?.url ?? product.image[0]?.original ?? null
+      : product.image);
 
   if (!candidate) return null;
-
   return candidate.startsWith("http") ? candidate : `${BASE_URL}${candidate}`;
+}
+
+function readPrice(product: ProductCardProduct) {
+  let price = Number(product.sellingPrice ?? 0);
+  let mrp = Number(product.mrp ?? 0);
+
+  if (!price) {
+    if (typeof product.price === "number" || typeof product.price === "string") {
+      price = Number(product.price);
+    } else if (product.price && typeof product.price === "object") {
+      price = Number(product.price.selling_price ?? 0);
+    }
+  }
+
+  if (!mrp) {
+    if (product.originalPrice !== undefined && product.originalPrice !== null) {
+      mrp = Number(product.originalPrice);
+    } else if (product.price && typeof product.price === "object") {
+      mrp = Number(product.price.mrp ?? 0);
+    }
+  }
+
+  if (!mrp) mrp = price;
+  return { price, mrp };
 }
 
 export default function ProductCard({
@@ -51,15 +83,18 @@ export default function ProductCard({
 }) {
   const { addItem } = useCart();
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (adding) return;
+    if (adding || !inStock) return;
 
     setAdding(true);
     try {
       await addItem(product.id);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1600);
     } catch (err) {
       alert(err instanceof Error ? err.message : "Could not add to cart.");
     } finally {
@@ -67,84 +102,125 @@ export default function ProductCard({
     }
   };
 
-  const priceObject =
-    typeof product.price === "object" && product.price !== null
-      ? product.price
-      : null;
-
-  const price = Number(
-    priceObject ? priceObject.selling_price ?? 0 : product.price ?? 0
-  );
-  const originalPrice = Number(
-    product.originalPrice ??
-      (priceObject ? priceObject.mrp ?? 0 : 0)
-  );
+  const { price, mrp } = readPrice(product);
+  const hasPrice = price > 0;
   const imageUrl = resolveImage(product);
-
+  const inStock =
+    product.inStock ??
+    product.is_in_stock ??
+    (product.stock === undefined ? true : product.stock > 0);
+  const stock = Number(product.stock ?? 0);
+  const rating = Number(
+    product.ratingAverage ?? product.rating_average ?? 0
+  );
+  const reviewCount = Number(
+    product.reviewCount ?? product.review_count ?? 0
+  );
+  const brand =
+    product.brandName ??
+    (typeof product.brand === "string" ? product.brand : product.brand?.name) ??
+    "";
   const discount =
-    originalPrice > 0 && price > 0 && originalPrice > price
-      ? Math.round(((originalPrice - price) / originalPrice) * 100)
-      : null;
+    product.discountPercent ??
+    (mrp > price && price > 0
+      ? Math.round(((mrp - price) / mrp) * 100)
+      : null);
 
   return (
     <Link
       href={`/product/${product.id}`}
-      className="group relative bg-white border border-gray-100 rounded-2xl p-4 transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] hover:-translate-y-2 flex flex-col h-full"
+      className="group relative flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_18px_45px_-20px_rgba(15,23,42,0.35)]"
     >
-      {discount !== null && discount > 0 && (
-        <div className="absolute top-3 left-3 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded">
-          {discount}% OFF
-        </div>
-      )}
+      {/* Badges */}
+      <div className="absolute left-4 top-4 z-10 flex flex-col items-start gap-1.5">
+        {discount !== null && discount > 0 && (
+          <span className="rounded-md bg-red-600 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">
+            {discount}% off
+          </span>
+        )}
+        {!inStock && (
+          <span className="rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+            Sold out
+          </span>
+        )}
+      </div>
 
       {/* Image */}
-      <div className="relative w-full aspect-square bg-[#f9fafb] rounded-xl flex items-center justify-center overflow-hidden">
+      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={imageUrl}
             alt={product.name}
             loading="lazy"
-            className="w-full h-full object-contain p-6 transition-transform duration-700 group-hover:scale-110"
+            className="h-full w-full object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="text-gray-300 italic text-sm">No Image</div>
+          <span className="text-xs italic text-slate-400">No image</span>
         )}
       </div>
 
       {/* Info */}
-      <div className="mt-4 space-y-1 flex-grow">
-        <h3 className="text-sm font-bold text-gray-800 line-clamp-2 h-10 group-hover:text-yellow-600 transition-colors">
+      <div className="mt-3 flex flex-grow flex-col">
+        {brand && (
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            {brand}
+          </p>
+        )}
+
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-slate-800 transition-colors group-hover:text-blue-700">
           {product.name}
         </h3>
 
-        <div className="flex items-baseline gap-2 pt-1">
-          {price > 0 ? (
-            <span className="text-lg md:text-xl font-black text-gray-900">
-              ₹{price.toLocaleString("en-IN")}
-            </span>
-          ) : (
-            <span className="text-xs text-gray-400">Price on request</span>
-          )}
+        <div className="mt-2">
+          <RatingStars rating={rating} count={reviewCount} size={12} />
+        </div>
 
-          {originalPrice > price && (
-            <span className="text-xs text-gray-400 line-through">
-              ₹{originalPrice.toLocaleString("en-IN")}
+        <div className="mt-2 flex-grow">
+          {hasPrice ? (
+            <PriceBlock
+              price={price}
+              mrp={mrp}
+              discountPercent={discount}
+              size="sm"
+            />
+          ) : (
+            <span className="text-xs font-bold text-slate-500">
+              Price on request
             </span>
           )}
         </div>
+
+        {inStock && stock > 0 && stock <= 5 && (
+          <p className="mt-1 text-[11px] font-semibold text-amber-600">
+            Only {stock} left
+          </p>
+        )}
       </div>
 
-      {/* Button */}
+      {/* Add to cart */}
       <button
         onClick={handleAddToCart}
-        disabled={adding}
-        className="mt-4 w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-xs font-bold py-3 rounded-xl
-                     md:opacity-0 md:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0
-                     hover:bg-yellow-500 hover:text-black transition-all duration-300 shadow-md disabled:opacity-60"
+        disabled={adding || !inStock || !hasPrice}
+        className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold uppercase tracking-wide transition-all duration-300 ${
+          !inStock || !hasPrice
+            ? "cursor-not-allowed bg-slate-100 text-slate-400"
+            : added
+              ? "bg-emerald-600 text-white"
+              : "bg-slate-900 text-white hover:bg-blue-700"
+        }`}
+        type="button"
       >
-        <IconShoppingCartPlus size={16} />
-        {adding ? "ADDING…" : "ADD TO CART"}
+        <IconShoppingCartPlus size={15} />
+        {!hasPrice
+          ? "Price on request"
+          : !inStock
+            ? "Out of stock"
+            : adding
+              ? "Adding…"
+              : added
+                ? "Added"
+                : "Add to cart"}
       </button>
     </Link>
   );

@@ -1,116 +1,163 @@
 import Link from "next/link";
 import Image from "next/image";
-import { 
-  IconBrandFacebook, 
-  IconBrandInstagram, 
-  IconBrandWhatsapp, 
-  IconMail, 
-  IconPhone, 
-  IconMapPin, 
+import {
+  IconBrandFacebook,
+  IconBrandInstagram,
+  IconBrandWhatsapp,
   IconChevronRight,
-  IconSend
+  IconMail,
+  IconMapPin,
+  IconPhone,
 } from "@tabler/icons-react";
+import { STORE, SUPPORT_ACTIONS, whatsappLink } from "@/lib/storeConfig";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-background text-gray-400 mt-20 border-t border-white/10">
-      {/* Decorative Top Border */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-yellow-500 to-transparent" />
+    <footer
+      id="contact"
+      className="relative mt-16 border-t border-white/10 bg-slate-950 text-slate-400"
+    >
+      <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-transparent via-yellow-500 to-transparent" />
 
-      {/* Newsletter Section */}
-      
-
-      <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
-        
-        {/* BRAND COLUMN */}
-        <div className="space-y-6">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-12 h-12 bg-white rounded-lg p-1">
-              <Image
-                src="/logo.jpeg"
-                alt="Yesare Logo"
-                fill
-                className="object-contain"
-              />
-            </div>
-            <span className="text-2xl font-black tracking-tighter text-white group-hover:text-yellow-500 transition-colors">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Brand */}
+        <div className="space-y-5">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="relative h-12 w-12 overflow-hidden rounded-lg bg-white p-1">
+              <Image src="/logo.jpeg" alt="Yessare logo" fill className="object-contain" />
+            </span>
+            <span className="text-2xl font-black tracking-tight text-white">
               YESARE
             </span>
           </Link>
-          <p className="text-sm leading-relaxed max-w-xs">
-            Engineered for precision. Built for power. Kerala's leading supplier of industrial grade tools for the modern professional.
+          <p className="max-w-xs text-sm leading-6">
+            Kerala&apos;s tools supermarket since 2016. Genuine power tools, hand
+            tools and industrial equipment with real after-sales support.
           </p>
-          <div className="flex gap-3">
-            <SocialIcon icon={<IconBrandFacebook size={20} />} href="https://www.facebook.com/YESSAREPOWERTOOLS61" />
-            <SocialIcon icon={<IconBrandInstagram size={20} />} href="https://www.instagram.com/yessaretools" />
-            <SocialIcon icon={<IconBrandWhatsapp size={20} />} href="https://wa.me/918564888000" />
-          </div>
-        </div>
-
-        {/* QUICK LINKS */}
-        <div className="lg:pl-8">
-          <h3 className="text-white font-bold uppercase tracking-widest text-xs mb-8 border-l-2 border-yellow-500 pl-3">Company</h3>
-          <ul className="space-y-4 text-sm">
-            <FooterLink href="/">Home</FooterLink>
-            <FooterLink href="/products">All Products</FooterLink>
-            <FooterLink href="/#about">Our Story</FooterLink>
-            <FooterLink href="/contact">Support Center</FooterLink>
-          </ul>
-        </div>
-
-        {/* CATEGORIES */}
-        <div>
-          <h3 className="text-white font-bold uppercase tracking-widest text-xs mb-8 border-l-2 border-yellow-500 pl-3">Categories</h3>
-          <ul className="space-y-4 text-sm">
-            <FooterLink href="/cat/power">Power Tools</FooterLink>
-            <FooterLink href="/cat/hand">Precision Hand Tools</FooterLink>
-            <FooterLink href="/cat/cordless">Cordless Series</FooterLink>
-            <FooterLink href="/cat/safety">Safety Equipment</FooterLink>
-          </ul>
-        </div>
-
-        {/* CONTACT INFO + MINI MAP */}
-        <div className="space-y-6">
-          <h3 className="text-white font-bold uppercase tracking-widest text-xs mb-8 border-l-2 border-yellow-500 pl-3">
-            Store Location
-          </h3>
-          
-          <div className="w-full h-32 rounded-lg overflow-hidden border border-white/10 grayscale hover:grayscale-0 transition-all duration-500">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3941.5!2d76.6!3d9.1!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zOcKwMDYnMDAuMCJOIDc2wrAzNicwMC4wIkU!5e0!3m2!1sen!2sin!4v1234567890"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              loading="lazy"
+          <div className="flex gap-2">
+            <SocialIcon
+              icon={<IconBrandFacebook size={18} />}
+              href="https://www.facebook.com/YESSAREPOWERTOOLS61"
+            />
+            <SocialIcon
+              icon={<IconBrandInstagram size={18} />}
+              href="https://www.instagram.com/yessaretools"
+            />
+            <SocialIcon
+              icon={<IconBrandWhatsapp size={18} />}
+              href={whatsappLink("Hello Yessare, I need some help.")}
             />
           </div>
+        </div>
 
-          <ul className="space-y-3">
-            <li className="flex items-start gap-3 text-sm group">
-              <IconMapPin className="text-yellow-500 shrink-0 group-hover:scale-110 transition-transform" size={18} />
-              <span className="group-hover:text-white transition-colors">Chakkuvally, Kollam, Kerala</span>
-            </li>
-            <li className="flex items-center gap-3 text-sm group">
-              <IconPhone className="text-yellow-500 shrink-0 group-hover:scale-110 transition-transform" size={18} />
-              <span className="group-hover:text-white transition-colors">+91 98765 43210</span>
-            </li>
-            <li className="flex items-center gap-3 text-sm group">
-              <IconMail className="text-yellow-500 shrink-0 group-hover:scale-110 transition-transform" size={18} />
-              <span className="group-hover:text-white transition-colors">support@yesare.com</span>
+        {/* Shop */}
+        <div>
+          <h3 className="mb-5 border-l-2 border-yellow-500 pl-3 text-xs font-bold uppercase tracking-[0.18em] text-white">
+            Shop
+          </h3>
+          <ul className="space-y-3 text-sm">
+            <FooterLink href="/shop">All tools</FooterLink>
+            <FooterLink href="/shop?sort=bestsellers">Bestsellers</FooterLink>
+            <FooterLink href="/shop?deals=true">Deals &amp; offers</FooterLink>
+            <FooterLink href="/brands">Brands</FooterLink>
+            <FooterLink href="/account">My account</FooterLink>
+            <FooterLink href="/account/orders">My orders</FooterLink>
+          </ul>
+        </div>
+
+        {/* Support */}
+        <div>
+          <h3 className="mb-5 border-l-2 border-yellow-500 pl-3 text-xs font-bold uppercase tracking-[0.18em] text-white">
+            Product support
+          </h3>
+          <ul className="space-y-3 text-sm">
+            {SUPPORT_ACTIONS.map((action) => (
+              <li key={action.label}>
+                <a
+                  href={whatsappLink(action.message)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-center gap-2 transition hover:text-yellow-400"
+                >
+                  <IconChevronRight
+                    size={14}
+                    className="-ml-4 text-yellow-500 opacity-0 transition-all group-hover:ml-0 group-hover:opacity-100"
+                  />
+                  {action.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href={`mailto:${STORE.email}`}
+                className="group flex items-center gap-2 transition hover:text-yellow-400"
+              >
+                <IconMail size={14} className="text-yellow-500" />
+                {STORE.email}
+              </a>
             </li>
           </ul>
+        </div>
+
+        {/* Contact */}
+        <div>
+          <h3 className="mb-5 border-l-2 border-yellow-500 pl-3 text-xs font-bold uppercase tracking-[0.18em] text-white">
+            Visit the store
+          </h3>
+
+          <ul className="space-y-3 text-sm">
+            <li className="flex items-start gap-2.5">
+              <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-yellow-500" />
+              <span>{STORE.address}</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <IconPhone className="h-4 w-4 shrink-0 text-yellow-500" />
+              <a href={`tel:${STORE.phoneHref}`} className="hover:text-yellow-400">
+                {STORE.phone}
+              </a>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <IconMail className="h-4 w-4 shrink-0 text-yellow-500" />
+              <a href={`mailto:${STORE.email}`} className="hover:text-yellow-400">
+                {STORE.email}
+              </a>
+            </li>
+          </ul>
+
+          <p className="mt-4 inline-flex rounded-lg bg-white/5 px-3 py-2 text-[11px] font-semibold text-slate-300">
+            {STORE.hours}
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {["UPI", "Visa", "Mastercard", "RuPay", "COD"].map((method) => (
+              <span
+                key={method}
+                className="rounded border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-slate-300"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* BOTTOM BAR */}
-      <div className="border-t border-white/5 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-bold uppercase tracking-[0.2em]">
-          <p className="text-gray-500">© {currentYear} Yesare Tools. Precision Engineered.</p>
-          <div className="flex gap-8">
-            <Link href="/privacy-policy" className="hover:text-yellow-500 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-yellow-500 transition-colors">Terms of Service</Link>
+      <div className="border-t border-white/5 py-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 text-[10px] font-bold uppercase tracking-[0.16em] md:flex-row">
+          <p className="text-slate-500">
+            © {currentYear} Yessare Tools. Precision engineered.
+          </p>
+          <div className="flex flex-wrap justify-center gap-5">
+            <Link href="/privacy-policy" className="hover:text-yellow-400">
+              Privacy policy
+            </Link>
+            <Link href="/terms" className="hover:text-yellow-400">
+              Terms of service
+            </Link>
+            <Link href="/data-deletion" className="hover:text-yellow-400">
+              Data deletion
+            </Link>
           </div>
         </div>
       </div>
@@ -118,24 +165,44 @@ export default function Footer() {
   );
 }
 
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
   return (
     <li>
-      <Link href={href} className="group flex items-center gap-2 hover:text-yellow-500 transition-all">
-        <IconChevronRight size={14} className="text-yellow-500 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+      <Link
+        href={href}
+        className="group flex items-center gap-2 transition hover:text-yellow-400"
+      >
+        <IconChevronRight
+          size={14}
+          className="-ml-4 text-yellow-500 opacity-0 transition-all group-hover:ml-0 group-hover:opacity-100"
+        />
         {children}
       </Link>
     </li>
   );
 }
 
-function SocialIcon({ icon, href }: { icon: React.ReactNode; href: string }) {
+function SocialIcon({
+  icon,
+  href,
+}: {
+  icon: React.ReactNode;
+  href: string;
+}) {
   return (
-    <Link
+    <a
       href={href}
-      className="w-10 h-10 rounded-md bg-white/5 flex items-center justify-center hover:bg-yellow-500 hover:text-black transition-all transform hover:-translate-y-1"
+      target="_blank"
+      rel="noreferrer"
+      className="flex h-9 w-9 items-center justify-center rounded-md bg-white/5 transition hover:-translate-y-0.5 hover:bg-yellow-500 hover:text-black"
     >
       {icon}
-    </Link>
+    </a>
   );
 }

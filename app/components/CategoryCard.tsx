@@ -7,8 +7,6 @@ type CategoryCardProps = {
 
 export default function CategoryCard({ name, image, count = 121 }: CategoryCardProps) {
 
-  console.log(image)
-
   return (
     <div className="group relative border border-gray-100 rounded-2xl p-4 bg-white hover:border-primary/50 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300 cursor-pointer overflow-hidden">
       

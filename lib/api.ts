@@ -28,7 +28,6 @@ export async function getBrands(opts?: {
     }
 
     const data = await res.json();
-    console.log(data)
     return data.response || [];
   } catch (err) {
     console.error("FETCH ERROR:", err);
@@ -66,6 +65,11 @@ export async function getProductsByBrand(brandId: number) {
           : `${BASE_URL}${p.image}`
         : "/1.png",
       brand: p.brand?.name ?? "",
+      brandName: p.brand?.name ?? "",
+      ratingAverage: p.rating_average ?? null,
+      reviewCount: p.review_count ?? 0,
+      inStock: p.is_in_stock ?? Number(p.stock ?? 0) > 0,
+      stock: Number(p.stock ?? 0),
     }));
   } catch (err) {
     console.error("FETCH ERROR:", err);
@@ -145,6 +149,11 @@ export async function getHomeSections() {
           : `${BASE_URL}${p.image}`
         : "/1.png",
       brand: p.brand?.name ?? "",
+      brandName: p.brand?.name ?? "",
+      ratingAverage: p.rating_average ?? null,
+      reviewCount: p.review_count ?? 0,
+      inStock: p.is_in_stock ?? Number(p.stock ?? 0) > 0,
+      stock: Number(p.stock ?? 0),
     })
     ),
 
@@ -359,9 +368,6 @@ export async function getSectionProducts(
       cache: "no-store",
     }
   );
-
-  console.log(res.url);
-  console.log(res.status);
 
   return res.json();
 }

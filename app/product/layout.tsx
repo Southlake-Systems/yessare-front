@@ -1,16 +1,7 @@
-import Footer from "../components/Footer";
-import Header from "../components/Header";
-
-export default function ShopLayout({
+export default function ProductLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <>
-      <Header />
-      <main >{children}</main>
-       <Footer />
-    </>
-  );
+  return <>{children}</>;
 }
