@@ -117,7 +117,12 @@ export async function createBrand(data: {
 
   if (!res.ok) {
     console.error("Create brand error:", res.status, result);
-    throw new Error(result?.detail || "Failed to create brand");
+    throw new Error(
+      result?.errors?.name?.[0] ||
+        result?.name?.[0] ||
+        result?.detail ||
+        "Failed to create brand"
+    );
   }
 
   return result;
@@ -475,6 +480,85 @@ export async function uploadProductImage(
   );
 
   return await res.json();
+}
+
+export type CategoryOption = {
+  id: number;
+  name: string;
+  slug?: string;
+  product_count?: number;
+};
+
+export async function getCategories(opts?: {
+  includeAll?: boolean;
+}): Promise<CategoryOption[]> {
+  try {
+    const query = opts?.includeAll ? "?all=true" : "";
+    const res = await authFetch(`${BASE_URL}/product/category/${query}`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.response || [];
+  } catch (err) {
+    console.error("FETCH CATEGORIES ERROR:", err);
+    return [];
+  }
+}
+
+export async function createCategory(name: string): Promise<CategoryOption> {
+  const res = await authFetch(`${BASE_URL}/product/category/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    const message =
+      data?.errors?.name?.[0] ||
+      data?.detail ||
+      `Could not create the category (${res.status})`;
+    throw new Error(message);
+  }
+
+  return data.category;
+}
+
+/**
+ * Creates a product and uploads its images in one request, the way the
+ * Shopify/WooCommerce product forms save: a single submit covers everything.
+ */
+export async function createProductWithImages(
+  product: Record<string, unknown>,
+  images: File[] = []
+) {
+  const formData = new FormData();
+  formData.append("product", JSON.stringify(product));
+  images.forEach((file) => formData.append("images", file, file.name));
+
+  const res = await authFetch(`${BASE_URL}/product/add/`, {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    return {
+      ok: false as const,
+      status: res.status,
+      errors: (data?.errors ?? null) as Record<string, string[]> | null,
+      message:
+        data?.error ||
+        data?.detail ||
+        "Could not save the product. Please check the highlighted fields.",
+      data,
+    };
+  }
+
+  return { ok: true as const, ...data };
 }
 
 export async function deleteProductImage(imageId: number) {

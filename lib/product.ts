@@ -6,7 +6,7 @@ export type ProductPayload = {
   description: string;
   model_number?: string;
   stock: number;
-  category: string;
+  category_ids?: number[];
   warranty?: string;
 
   price: {
@@ -26,7 +26,7 @@ export async function addOrUpdateProduct(form: ProductPayload) {
     description: form.description,
     model_number: form.model_number,
     stock: Number(form.stock),
-    category: form.category,
+    category_ids: form.category_ids ?? [],
     warranty: form.warranty,
 
     price: {

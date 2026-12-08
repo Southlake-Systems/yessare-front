@@ -3,13 +3,15 @@
 
 import { useEffect, useState } from "react";
 import { BASE_URL, getAllProducts, deleteProduct } from "@/lib/api";
-import { Plus, Edit3, Package, Trash2 } from "lucide-react";
+import { Plus, Edit3, Package, Trash2, Copy } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 
 type Product = {
   id: number;
   name: string;
+  sku?: string;
+  is_active?: boolean;
   price?: {
     selling_price: number;
     mrp: number;
@@ -17,7 +19,7 @@ type Product = {
   };
   stock?: number;
   brand?: { name: string } | string | number;
-  image?: string;
+  image?: string | { id: number; url: string }[];
 };
 
 export default function AdminProductsPage() {
@@ -78,7 +80,7 @@ export default function AdminProductsPage() {
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="p-4 text-left text-xs">Product</th>
-              <th className="p-4 text-left text-xs">Category</th>
+              <th className="p-4 text-left text-xs">Brand</th>
               <th className="p-4 text-left text-xs">Price</th>
               <th className="p-4 text-left text-xs">Status</th>
               <th className="p-4 text-right text-xs">Actions</th>
@@ -113,7 +115,10 @@ export default function AdminProductsPage() {
                     </div>
                     <div>
                       <div className="font-semibold">{product.name}</div>
-                      <div className="text-xs text-gray-400">ID: {product.id}</div>
+                      <div className="text-xs text-gray-400">
+                        ID: {product.id}
+                        {product.sku ? ` · ${product.sku}` : ""}
+                      </div>
                     </div>
                   </td>
 
@@ -139,9 +144,19 @@ export default function AdminProductsPage() {
 
                   {/* STATUS */}
                   <td className="p-4">
-                    <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
-                      In Stock
-                    </span>
+                    {product.is_active === false ? (
+                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                        Draft
+                      </span>
+                    ) : Number(product.stock ?? 0) > 0 ? (
+                      <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                        In stock
+                      </span>
+                    ) : (
+                      <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
+                        Out of stock
+                      </span>
+                    )}
                   </td>
 
                   {/* ACTIONS */}
@@ -155,6 +170,13 @@ export default function AdminProductsPage() {
                             title="Edit"
                           >
                             <Edit3 className="w-4 h-4" />
+                          </Link>
+                          <Link
+                            href={`/admin/upload?from=${product.id}`}
+                            className="p-2 hover:text-blue-600 inline-flex"
+                            title="Duplicate product"
+                          >
+                            <Copy className="w-4 h-4" />
                           </Link>
                           <button
                             onClick={() => handleDelete(product.id, product.name)}

@@ -1,7 +1,16 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Upload, X, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import {
+  Upload,
+  X,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
+  PackagePlus,
+  Layers,
+} from "lucide-react";
 import { createBrand } from "@/lib/api";
 
 export default function CreateBrandPage() {
@@ -10,7 +19,11 @@ export default function CreateBrandPage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  
+  const [createdBrand, setCreatedBrand] = useState<{
+    id: number | string;
+    name: string;
+  } | null>(null);
+
   // Notification State
   const [notification, setNotification] = useState<{
     message: string;
@@ -49,24 +62,28 @@ export default function CreateBrandPage() {
 
     setLoading(true);
     try {
-      await createBrand({
-        name,
+      const result = await createBrand({
+        name: name.trim(),
         description,
         image: file || undefined,
       });
 
       // SUCCESS
+      setCreatedBrand({ id: result.brand_id ?? result.id, name: name.trim() });
       setNotification({ message: "Brand successfully created!", type: "success" });
-      
+
       // Reset Form
       setName("");
       setDescription("");
       removeImage();
     } catch (error) {
       // FAILURE
-      setNotification({ 
-        message: "Failed to create brand. Please try again.", 
-        type: "error" 
+      setNotification({
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to create brand. Please try again.",
+        type: "error",
       });
       console.error(error);
     } finally {
@@ -107,6 +124,32 @@ export default function CreateBrandPage() {
             Define a new brand identity for your power tool catalog.
           </p>
         </div>
+
+        {/* What next after creating a brand */}
+        {createdBrand && (
+          <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <p className="text-sm font-bold text-emerald-900">
+              “{createdBrand.name}” is ready.
+            </p>
+            <p className="mt-0.5 text-xs text-emerald-700">
+              Add its first product now — the brand will be preselected.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                href={`/admin/upload?brand=${createdBrand.id}`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#005bae] px-3 py-2 text-xs font-bold text-white hover:bg-blue-700"
+              >
+                <PackagePlus size={14} /> Add a product
+              </Link>
+              <Link
+                href="/admin/brands/view_brands"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+              >
+                <Layers size={14} /> View all brands
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Form Card */}
         <form

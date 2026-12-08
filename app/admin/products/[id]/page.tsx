@@ -10,6 +10,7 @@ import { getProductDetails, updateProduct, uploadProductImage, deleteProductImag
 import BrandSelect from "@/app/components/brand/BrandSelect";
 import ImageCropperModal from "@/app/components/admin/ImageCropperModal";
 import RelatedProductsManager from "@/app/components/admin/RelatedProductsManager";
+import CategoryPicker from "@/app/components/admin/CategoryPicker";
 
 type Spec = { name: string; spec: string };
 type Feature = { name: string };
@@ -21,7 +22,9 @@ type FormState = {
   description: string;
   model_number: string;
   stock: number;
-  category: string;
+  categories: number[];
+  supplier_code: string;
+  sku: string;
   warranty: string;
   mrp: string;
   selling_price: string;
@@ -50,7 +53,9 @@ export default function EditProductPage() {
     description: "",
     model_number: "",
     stock: 0,
-    category: "",
+    categories: [],
+    supplier_code: "",
+    sku: "",
     warranty: "",
     mrp: "",
     selling_price: "",
@@ -83,7 +88,11 @@ export default function EditProductPage() {
         description: product.description ?? "",
         model_number: product.model_number ?? "",
         stock: product.stock ?? 0,
-        category: product.category ?? "",
+        categories: Array.isArray(product.categories)
+          ? product.categories.map((category: any) => category.id)
+          : [],
+        supplier_code: product.supplier_code ?? "",
+        sku: product.sku ?? "",
         warranty: product.warranty ?? "",
         mrp: String(product.price?.mrp ?? ""),
         selling_price: String(product.price?.selling_price ?? ""),
@@ -178,7 +187,9 @@ export default function EditProductPage() {
       description: form.description,
       model_number: form.model_number,
       stock: Number(form.stock),
-      category: form.category,
+      category_ids: form.categories,
+      supplier_code: form.supplier_code,
+      sku: form.sku.trim() || undefined,
       warranty: form.warranty,
       price: {
         mrp: Number(form.mrp || 0),
@@ -271,11 +282,9 @@ export default function EditProductPage() {
                 </div>
                 <div>
                   <label className="block font-semibold mb-1">Category</label>
-                  <input
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full p-2 border border-slate-300 rounded outline-none"
-                    placeholder="Category"
+                  <CategoryPicker
+                    value={form.categories}
+                    onChange={(categories) => setForm({ ...form, categories })}
                   />
                 </div>
               </div>
@@ -456,6 +465,26 @@ export default function EditProductPage() {
                   className="w-full p-2 border border-slate-300 rounded outline-none"
                   value={form.model_number}
                   onChange={(e) => setForm({ ...form, model_number: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1 text-xs">SKU</label>
+                <input
+                  type="text"
+                  className="w-full p-2 border border-slate-300 rounded outline-none"
+                  value={form.sku}
+                  onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                  placeholder="Auto-generated if blank"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1 text-xs">Supplier Code</label>
+                <input
+                  type="text"
+                  className="w-full p-2 border border-slate-300 rounded outline-none"
+                  value={form.supplier_code}
+                  onChange={(e) => setForm({ ...form, supplier_code: e.target.value })}
+                  placeholder="From the stockist price list"
                 />
               </div>
             </div>
