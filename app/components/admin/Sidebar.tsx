@@ -35,7 +35,7 @@ export default function Sidebar() {
     { label: "Homepage", path: "/admin/offer_section", icon: Tag },
     { label: "Stock Import", path: "/admin/stock-import", icon: PackageCheck },
     { label: "Photo Inbox", path: "/admin/photo-inbox", icon: Images },
-    { label: "Template Import", path: "/admin/bulk-upload", icon: FileSpreadsheet },
+    { label: "Bulk Import", path: "/admin/bulk-upload", icon: FileSpreadsheet },
     { label: "Admin Access", path: "/admin/users", icon: ShieldCheck },
   ];
 

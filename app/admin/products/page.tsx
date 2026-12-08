@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { BASE_URL, getAllProducts, deleteProduct } from "@/lib/api";
-import { Plus, Edit3, Package, Trash2, Copy } from "lucide-react";
+import { Plus, Edit3, Package, Trash2, Copy, FileSpreadsheet } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -64,13 +64,22 @@ export default function AdminProductsPage() {
           <p className="text-gray-500">Manage {count} items</p>
         </div>
         {isAdmin && (
-          <Link
-            href="/admin/upload"
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg"
-          >
-            <Plus className="w-4 h-4" />
-            Add Product
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/admin/bulk-upload"
+              className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-600 hover:bg-slate-50"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              Bulk import
+            </Link>
+            <Link
+              href="/admin/upload"
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white"
+            >
+              <Plus className="w-4 h-4" />
+              Add Product
+            </Link>
+          </div>
         )}
       </div>
 

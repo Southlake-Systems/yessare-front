@@ -576,19 +576,53 @@ export async function downloadBulkTemplate(): Promise<Blob> {
   return res.blob();
 }
 
-export async function uploadBulkFile(file: File, dryRun = false) {
+export async function uploadBulkFile(
+  file: File,
+  dryRun = false,
+  imagesZip?: File | null
+) {
   const formData = new FormData();
   formData.append("file", file);
   if (dryRun) formData.append("dry_run", "true");
+  if (imagesZip) formData.append("images", imagesZip);
 
   const res = await authFetch(`${BASE_URL}/product/bulk-upload/v2/`, {
     method: "POST",
     body: formData,
   });
 
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.detail || `Upload failed: ${res.status}`);
-  return data as { job_id: number; status: string; [key: string]: any };
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      data?.message || data?.detail || `Upload failed: ${res.status}`
+    );
+  }
+  return data as {
+    job_id: number;
+    status: string;
+    preview: boolean;
+    [key: string]: any;
+  };
+}
+
+export async function commitImportJob(id: number) {
+  const res = await authFetch(`${BASE_URL}/product/import-jobs/${id}/commit/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      data?.message || data?.detail || `Could not start the import (${res.status})`
+    );
+  }
+  return data as {
+    job_id: number;
+    status: string;
+    already_committed?: boolean;
+    message?: string;
+  };
 }
 
 export async function getImportJobs() {
@@ -607,18 +641,38 @@ export async function getImportJob(id: number) {
   return res.json() as Promise<ImportJob>;
 }
 
+export type ImportRowResult = {
+  row: number;
+  status: "created" | "updated" | "error";
+  product_id: number | null;
+  name: string | null;
+  brand?: string | null;
+  sku?: string | null;
+  error: string | null;
+};
+
 export type ImportJob = {
   id: number;
+  original_name?: string;
   status: "pending" | "processing" | "done" | "failed";
   dry_run: boolean;
+  committed_job_id?: number | null;
   total_rows: number;
   rows_processed: number;
   created_count: number;
   updated_count: number;
   failed_count: number;
+  images_attached?: number;
+  images_total?: number;
+  images_matched?: number;
+  has_image_zip?: boolean;
+  warnings?: string[];
+  unmatched_images?: string[];
   created_at: string;
-  results?: any[];
-  errors?: { row: number; error: string }[];
+  started_at?: string | null;
+  completed_at?: string | null;
+  results?: ImportRowResult[];
+  errors?: { row?: number; error: string }[];
 };
 
 // ── Supplier stock-report import ────────────────────────────────────────────
