@@ -2,6 +2,7 @@
 
 import { apiClient } from "../lib/apiClient";
 import { authFetch } from "./http";
+import { toStoreProduct, type ApiProduct } from "./storefront";
 
 
 export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
@@ -122,8 +123,120 @@ export async function createBrand(data: {
   return result;
 }
 
-export async function getHomeSections() {
-  const res = await authFetch(`${BASE_URL}/home/all/?count=5`, {
+export type HomeBrandData = {
+  id: number;
+  name: string;
+  slug?: string | null;
+  image?: string | null;
+  description?: string | null;
+};
+
+export type HomeSectionData = {
+  id: number;
+  title: string;
+  eyebrow: string;
+  description: string;
+  section_type: "products" | "categories" | "brands";
+  source: string;
+  layout: "rail" | "grid";
+  limit: number;
+  order: number;
+  cta_label: string;
+  cta_url: string;
+  resolved_count?: number;
+  products: import("./storefront").StoreProduct[];
+  categories: import("./storefront").StoreCategory[];
+  brands: HomeBrandData[];
+};
+
+function absoluteMedia(url?: string | null) {
+  if (!url) return null;
+  return url.startsWith("http") ? url : `${BASE_URL}${url}`;
+}
+
+export type RawHomeCategory = {
+  id: number;
+  name: string;
+  slug?: string | null;
+  product_count?: number;
+  image?: string | null;
+  min_price?: number | null;
+};
+
+export type RawHomeBrand = {
+  id: number;
+  name: string;
+  slug?: string | null;
+  image?: string | null;
+  description?: string | null;
+};
+
+export type RawHomeSection = {
+  id: number;
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  section_type?: "products" | "categories" | "brands";
+  source?: string;
+  layout?: "rail" | "grid";
+  limit?: number;
+  order?: number;
+  cta_label?: string;
+  cta_url?: string;
+  resolved_count?: number;
+  products?: ApiProduct[];
+  categories?: RawHomeCategory[];
+  brands?: RawHomeBrand[];
+  // Admin-only fields
+  is_active?: boolean;
+  category?: number | null;
+  category_name?: string;
+  brand?: number | null;
+  brand_name?: string;
+  sales_window_days?: number;
+  min_discount_percent?: number;
+  sort_by?: string;
+  manual_product_ids?: number[];
+  manual_category_ids?: number[];
+  manual_brand_ids?: number[];
+  updated_at?: string | null;
+};
+
+export function mapHomeSection(section: RawHomeSection): HomeSectionData {
+  return {
+    id: section.id,
+    title: section.title,
+    eyebrow: section.eyebrow ?? "",
+    description: section.description ?? "",
+    section_type: section.section_type ?? "products",
+    source: section.source ?? "manual",
+    layout: section.layout ?? "rail",
+    limit: Number(section.limit ?? 10),
+    order: Number(section.order ?? 0),
+    cta_label: section.cta_label ?? "",
+    cta_url: section.cta_url ?? "",
+    resolved_count: section.resolved_count,
+    products: (section.products ?? []).map(toStoreProduct),
+    categories: (section.categories ?? []).map((category) => ({
+      id: category.id,
+      name: category.name,
+      slug: category.slug ?? String(category.id),
+      product_count: Number(category.product_count ?? 0),
+      image: absoluteMedia(category.image),
+      min_price: category.min_price ?? null,
+    })),
+    brands: (section.brands ?? []).map((brand) => ({
+      id: brand.id,
+      name: brand.name,
+      slug: brand.slug ?? null,
+      image: absoluteMedia(brand.image),
+      description: brand.description ?? null,
+    })),
+  };
+}
+
+export async function getHomeSections(): Promise<HomeSectionData[]> {
+  const res = await authFetch(`${BASE_URL}/home/all/`, {
     cache: "no-store",
   });
 
@@ -135,29 +248,7 @@ export async function getHomeSections() {
   const data = await res.json();
   if (!Array.isArray(data)) return [];
 
-  return data.map((section: any) => ({
-    id: section.id,
-    title: section.title,
-    products: section.products.map((p: any) => ({
-      id: p.id,
-      name: p.name,
-      price: p.price?.selling_price ?? p.price ?? 0,
-      originalPrice: p.price?.mrp ?? 0,
-      image: p.image
-        ? p.image.startsWith("http")
-          ? p.image
-          : `${BASE_URL}${p.image}`
-        : "/1.png",
-      brand: p.brand?.name ?? "",
-      brandName: p.brand?.name ?? "",
-      ratingAverage: p.rating_average ?? null,
-      reviewCount: p.review_count ?? 0,
-      inStock: p.is_in_stock ?? Number(p.stock ?? 0) > 0,
-      stock: Number(p.stock ?? 0),
-    })
-    ),
-
-  }));
+  return (data as RawHomeSection[]).map(mapHomeSection);
 }
 
 export async function liveSearch(q: string) {

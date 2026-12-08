@@ -33,7 +33,7 @@ export default function Sidebar() {
     { label: "Brands", path: "/admin/brands/view_brands", icon: Layers },
     // { label: "Add Brands", path: "/admin/add_brands", icon: PlusCircle },
     // { label: "Add Products", path: "/admin/upload", icon: Upload },
-    { label: "Sections", path: "/admin/offer_section", icon: Tag },
+    { label: "Homepage", path: "/admin/offer_section", icon: Tag },
     { label: "Stock Import", path: "/admin/stock-import", icon: PackageCheck },
     { label: "Photo Inbox", path: "/admin/photo-inbox", icon: Images },
     { label: "Template Import", path: "/admin/bulk-upload", icon: FileSpreadsheet },

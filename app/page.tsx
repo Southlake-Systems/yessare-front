@@ -9,26 +9,14 @@ import {
 } from "lucide-react";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
-import Section from "@/app/components/Section";
 import BrandSection from "@/app/components/brand/BrandSection";
-import ProductRail from "@/app/components/ui/ProductRail";
+import HomeSectionBlock from "@/app/components/home/HomeSectionBlock";
 import SectionHeader from "@/app/components/ui/SectionHeader";
 import TrustStrip from "@/app/components/ui/TrustStrip";
 import { getBrands, getHomeSections } from "@/lib/api";
-import {
-  getCategories,
-  getStorefrontProducts,
-  type StoreProduct,
-} from "@/lib/storefront";
 import { STORE, whatsappLink } from "@/lib/storeConfig";
 
 export const dynamic = "force-dynamic";
-
-type HomeSectionView = {
-  id: number;
-  title: string;
-  products: Array<Record<string, unknown>>;
-};
 
 const features = [
   {
@@ -95,23 +83,10 @@ const reviews = [
 ];
 
 export default async function Home() {
-  const [categories, bestsellers, newArrivals, deals, sections, brands] =
-    await Promise.all([
-      getCategories(),
-      getStorefrontProducts({ sort: "bestsellers", pageSize: 10 }),
-      getStorefrontProducts({ sort: "newest", pageSize: 10 }),
-      getStorefrontProducts({ deals: true, pageSize: 8 }),
-      getHomeSections(),
-      getBrands({ shopOnly: true }),
-    ]);
-
-  const topCategories = categories
-    .filter((category) => category.product_count > 0)
-    .slice(0, 10);
-
-  const bestsellerProducts: StoreProduct[] = bestsellers.results;
-  const newProducts: StoreProduct[] = newArrivals.results;
-  const dealProducts: StoreProduct[] = deals.results;
+  const [sections, brands] = await Promise.all([
+    getHomeSections(),
+    getBrands({ shopOnly: true }),
+  ]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -181,69 +156,10 @@ export default async function Home() {
 
       <TrustStrip />
 
-      {/* CATEGORIES */}
-      {topCategories.length > 0 && (
-        <section id="categories" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Browse the catalogue"
-            title="Shop by category"
-            description="Start from the job you need to do — we will take you to the right tools."
-            href="/shop/all"
-            linkLabel="All categories"
-          />
-
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {topCategories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/shop/all?category=${encodeURIComponent(category.slug)}`}
-                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden">
-                  {category.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      className="h-full w-full object-contain p-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-slate-300">
-                      <Wrench className="h-10 w-10" />
-                    </div>
-                  )}
-                </div>
-                <div className="border-t border-slate-200 bg-white px-4 py-3">
-                  <h3 className="line-clamp-1 text-sm font-bold text-slate-900 transition group-hover:text-blue-700">
-                    {category.name}
-                  </h3>
-                  <p className="mt-1 text-[11px] font-semibold text-slate-500">
-                    {category.min_price
-                      ? `From ₹${Math.round(category.min_price).toLocaleString("en-IN")}`
-                      : `${category.product_count} products`}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* BESTSELLERS */}
-      {bestsellerProducts.length > 0 && (
-        <section className="bg-slate-50 py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeader
-              eyebrow="Flying off the shelves"
-              title="Bestsellers this week"
-              description="The tools our customers keep coming back for."
-              href="/shop/all?sort=bestsellers"
-              linkLabel="View bestsellers"
-            />
-            <ProductRail products={bestsellerProducts} />
-          </div>
-        </section>
-      )}
+      {/* MERCHANDISING SECTIONS (order and content managed in admin) */}
+      {sections.map((section) => (
+        <HomeSectionBlock key={section.id} section={section} />
+      ))}
 
       {/* SUPPORT BANNER */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -283,47 +199,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      {/* NEW ARRIVALS */}
-      {newProducts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Fresh stock"
-            title="New arrivals"
-            description="The latest machines and kits added to the catalogue."
-            href="/shop/all?sort=newest"
-            linkLabel="See what's new"
-          />
-          <ProductRail products={newProducts} />
-        </section>
-      )}
-
-      {/* DEALS */}
-      {dealProducts.length > 0 && (
-        <section className="bg-gradient-to-b from-amber-50 to-white py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeader
-              eyebrow="Limited-time pricing"
-              title="Deals worth acting on"
-              description="Genuine products at reduced prices while stock lasts."
-              href="/shop/all?deals=true"
-              linkLabel="All deals"
-            />
-            <ProductRail products={dealProducts} />
-          </div>
-        </section>
-      )}
-
-      {/* ADMIN CURATED SECTIONS */}
-      {sections.map((section: HomeSectionView) => (
-        <Section
-          key={section.id}
-          sectionId={section.id}
-          title={section.title}
-          items={section.products}
-          type="product"
-        />
-      ))}
 
       {/* BRANDS */}
       {brands.length > 0 && <BrandSection brands={brands} />}
