@@ -58,9 +58,9 @@ export default function Footer() {
             Shop
           </h3>
           <ul className="space-y-3 text-sm">
-            <FooterLink href="/shop">All tools</FooterLink>
-            <FooterLink href="/shop?sort=bestsellers">Bestsellers</FooterLink>
-            <FooterLink href="/shop?deals=true">Deals &amp; offers</FooterLink>
+            <FooterLink href="/shop/all">All tools</FooterLink>
+            <FooterLink href="/shop/all?sort=bestsellers">Bestsellers</FooterLink>
+            <FooterLink href="/shop/all?deals=true">Deals &amp; offers</FooterLink>
             <FooterLink href="/brands">Brands</FooterLink>
             <FooterLink href="/account">My account</FooterLink>
             <FooterLink href="/account/orders">My orders</FooterLink>

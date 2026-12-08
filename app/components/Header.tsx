@@ -20,8 +20,8 @@ import AnnouncementBar from "./ui/AnnouncementBar";
 
 const NAV_LINKS = [
   { href: "/shop", label: "Shop" },
-  { href: "/shop?sort=bestsellers", label: "Bestsellers" },
-  { href: "/shop?deals=true", label: "Deals" },
+  { href: "/shop/all?sort=bestsellers", label: "Bestsellers" },
+  { href: "/shop/all?deals=true", label: "Deals" },
   { href: "/brands", label: "Brands" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
@@ -59,7 +59,7 @@ export default function Header() {
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = query.trim();
-    router.push(value ? `/search?q=${encodeURIComponent(value)}` : "/shop");
+    router.push(value ? `/search?q=${encodeURIComponent(value)}` : "/shop/all");
     setMobileOpen(false);
   };
 
@@ -111,7 +111,7 @@ export default function Header() {
                     categories.map((category) => (
                       <Link
                         key={category.id}
-                        href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                        href={`/shop/all?category=${encodeURIComponent(category.slug)}`}
                         onClick={() => setCategoriesOpen(false)}
                         className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
                       >
@@ -124,7 +124,7 @@ export default function Header() {
                   )}
                 </div>
                 <Link
-                  href="/shop"
+                  href="/shop/all"
                   onClick={() => setCategoriesOpen(false)}
                   className="mt-2 flex items-center justify-center rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-blue-700"
                 >
@@ -275,7 +275,7 @@ export default function Header() {
                     {categories.map((category) => (
                       <Link
                         key={category.id}
-                        href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                        href={`/shop/all?category=${encodeURIComponent(category.slug)}`}
                         onClick={() => setMobileOpen(false)}
                         className="truncate rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
                       >

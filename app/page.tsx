@@ -150,7 +150,7 @@ export default async function Home() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/shop"
+                href="/shop/all"
                 className="group inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-bold text-white shadow-[0_14px_30px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 hover:bg-blue-700"
               >
                 Shop all tools
@@ -188,7 +188,7 @@ export default async function Home() {
             eyebrow="Browse the catalogue"
             title="Shop by category"
             description="Start from the job you need to do — we will take you to the right tools."
-            href="/shop"
+            href="/shop/all"
             linkLabel="All categories"
           />
 
@@ -196,7 +196,7 @@ export default async function Home() {
             {topCategories.map((category) => (
               <Link
                 key={category.id}
-                href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                href={`/shop/all?category=${encodeURIComponent(category.slug)}`}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -237,7 +237,7 @@ export default async function Home() {
               eyebrow="Flying off the shelves"
               title="Bestsellers this week"
               description="The tools our customers keep coming back for."
-              href="/shop?sort=bestsellers"
+              href="/shop/all?sort=bestsellers"
               linkLabel="View bestsellers"
             />
             <ProductRail products={bestsellerProducts} />
@@ -291,7 +291,7 @@ export default async function Home() {
             eyebrow="Fresh stock"
             title="New arrivals"
             description="The latest machines and kits added to the catalogue."
-            href="/shop?sort=newest"
+            href="/shop/all?sort=newest"
             linkLabel="See what's new"
           />
           <ProductRail products={newProducts} />
@@ -306,7 +306,7 @@ export default async function Home() {
               eyebrow="Limited-time pricing"
               title="Deals worth acting on"
               description="Genuine products at reduced prices while stock lasts."
-              href="/shop?deals=true"
+              href="/shop/all?deals=true"
               linkLabel="All deals"
             />
             <ProductRail products={dealProducts} />
@@ -552,7 +552,7 @@ export default async function Home() {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              href="/shop"
+              href="/shop/all"
               className="inline-flex h-12 items-center justify-center rounded-xl bg-slate-950 px-8 text-sm font-bold text-white transition hover:bg-slate-800"
             >
               Shop the catalogue

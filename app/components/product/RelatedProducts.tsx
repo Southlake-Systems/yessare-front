@@ -11,7 +11,7 @@ export default function RelatedProducts({ items }: { items: StoreProduct[] }) {
         eyebrow="Complete the kit"
         title="You may also like"
         description="Customers who bought this product often add these."
-        href="/shop"
+        href="/shop/all"
         linkLabel="Browse all"
       />
 

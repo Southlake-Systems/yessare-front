@@ -90,7 +90,7 @@ export default async function Page({
             <>
               <span>/</span>
               <Link
-                href={`/shop?category=${category.id}`}
+                href={`/shop/all?category=${category.id}`}
                 className="hover:text-blue-700"
               >
                 {category.name}

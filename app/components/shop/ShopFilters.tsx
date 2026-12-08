@@ -10,6 +10,7 @@ type Brand = {
 type Props = {
   categories: StoreCategory[];
   brands: Brand[];
+  basePath?: string;
   current: {
     category?: string;
     brand?: string;
@@ -24,11 +25,12 @@ type Props = {
 export default function ShopFilters({
   categories,
   brands,
+  basePath = "/shop/all",
   current,
 }: Props) {
   return (
     <form
-      action="/shop"
+      action={basePath}
       method="get"
       className="rounded-2xl border border-slate-200 bg-white p-5"
     >
@@ -37,7 +39,7 @@ export default function ShopFilters({
           Filters
         </h2>
         <Link
-          href="/shop"
+          href={basePath}
           className="text-[11px] font-bold uppercase tracking-wide text-blue-700 hover:underline"
         >
           Clear all

@@ -70,7 +70,7 @@ export default function ProductInfo({
           <>
             <span className="text-slate-300">•</span>
             <Link
-              href={`/shop?category=${categories[0].id}`}
+              href={`/shop/all?category=${categories[0].id}`}
               className="text-xs font-semibold text-slate-500 hover:text-blue-700"
             >
               {categories[0].name}

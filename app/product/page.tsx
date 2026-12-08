@@ -7,5 +7,5 @@ export default async function LegacyProductListPage({
 }) {
   const params = await searchParams;
   const page = Number(params.page) || 1;
-  redirect(page > 1 ? `/shop?page=${page}` : "/shop");
+  redirect(page > 1 ? `/shop/all?page=${page}` : "/shop/all");
 }

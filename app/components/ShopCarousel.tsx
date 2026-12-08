@@ -9,17 +9,17 @@ const slides = [
   {
     image: "/onam.png",
     alt: "Onam Tool Festival",
-    href: "/shop?offer=onam",
+    href: "/shop/all?deals=true",
   },
   {
     image: "/bosch.png",
     alt: "Bosch Professional Tools",
-    href: "/shop?brand=bosch",
+    href: "/shop/all?brand=bosch",
   },
   {
     image: "/all.png",
     alt: "Power Tools",
-    href: "/shop?category=power-tools",
+    href: "/shop/all?category=power-tools",
   },
 ];
 
