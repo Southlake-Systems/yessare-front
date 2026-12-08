@@ -213,16 +213,20 @@ export async function getCategories(): Promise<StoreCategory[]> {
 }
 
 export async function getRelatedProducts(
-  categoryId?: number,
-  excludeId?: number
+  productId: number | string,
+  limit = 5
 ): Promise<StoreProduct[]> {
-  if (!categoryId) return [];
+  try {
+    const res = await fetch(
+      `${API_BASE}/product/${productId}/related/?limit=${limit}`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) return [];
 
-  const page = await getStorefrontProducts({
-    category: categoryId,
-    pageSize: 10,
-    sort: "bestsellers",
-  });
-
-  return page.results.filter((product) => product.id !== excludeId).slice(0, 5);
+    const data = await res.json();
+    return (data.results ?? []).map(toStoreProduct);
+  } catch (error) {
+    console.error("Failed to load related products:", error);
+    return [];
+  }
 }

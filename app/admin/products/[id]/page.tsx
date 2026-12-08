@@ -9,6 +9,7 @@ import {
 import { getProductDetails, updateProduct, uploadProductImage, deleteProductImage, getBrands } from "@/lib/api";
 import BrandSelect from "@/app/components/brand/BrandSelect";
 import ImageCropperModal from "@/app/components/admin/ImageCropperModal";
+import RelatedProductsManager from "@/app/components/admin/RelatedProductsManager";
 
 type Spec = { name: string; spec: string };
 type Feature = { name: string };
@@ -459,6 +460,10 @@ export default function EditProductPage() {
               </div>
             </div>
           </div>
+
+          {id && (
+            <RelatedProductsManager productId={Number(id)} isAdmin={isAdmin} />
+          )}
 
           {Object.keys(errors).length > 0 && (
             <div className="bg-red-50 border border-red-200 p-3 text-red-600 text-xs rounded">

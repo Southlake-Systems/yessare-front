@@ -49,7 +49,7 @@ export default async function Page({
 
   const [reviewSummary, related] = await Promise.all([
     getProductReviews(product.id).catch(() => null),
-    getRelatedProducts(product.categories?.[0]?.id, product.id),
+    getRelatedProducts(product.id, 5),
   ]);
 
   const price = Number(product.price?.selling_price ?? 0);
