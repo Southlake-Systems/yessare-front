@@ -12,11 +12,10 @@ import Footer from "@/app/components/Footer";
 import ChristmasBanner from "@/app/components/christmas/ChristmasBanner";
 import ChristmasHeroBanner from "@/app/components/christmas/ChristmasHeroBanner";
 import ChristmasPopup from "@/app/components/christmas/ChristmasPopup";
-import BrandSection from "@/app/components/brand/BrandSection";
 import HomeSectionBlock from "@/app/components/home/HomeSectionBlock";
 import SectionHeader from "@/app/components/ui/SectionHeader";
 import TrustStrip from "@/app/components/ui/TrustStrip";
-import { getBrands, getHomeSections } from "@/lib/api";
+import { getHomeSections } from "@/lib/api";
 import { STORE, whatsappLink } from "@/lib/storeConfig";
 
 export const dynamic = "force-dynamic";
@@ -86,10 +85,7 @@ const reviews = [
 ];
 
 export default async function Home() {
-  const [sections, brands] = await Promise.all([
-    getHomeSections(),
-    getBrands({ shopOnly: true }),
-  ]);
+  const sections = await getHomeSections();
 
   return (
     <div className="min-h-screen bg-white">
@@ -207,9 +203,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      {/* BRANDS */}
-      {brands.length > 0 && <BrandSection brands={brands} />}
 
       {/* WHY CHOOSE US */}
       <section className="bg-slate-50 py-20">

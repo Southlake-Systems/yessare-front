@@ -15,8 +15,6 @@ import SectionHeader from "@/app/components/ui/SectionHeader";
 import TrustStrip from "@/app/components/ui/TrustStrip";
 import RatingStars from "@/app/components/ui/RatingStars";
 import PriceBlock from "@/app/components/ui/PriceBlock";
-import BrandSection from "@/app/components/brand/BrandSection";
-import { getBrands } from "@/lib/api";
 import {
   getCategories,
   getStorefrontProducts,
@@ -59,14 +57,12 @@ export default async function ShopLandingPage({
     redirect(`/shop/all?${query.toString()}`);
   }
 
-  const [categories, bestsellers, newArrivals, deals, brands] =
-    await Promise.all([
-      getCategories(),
-      getStorefrontProducts({ sort: "bestsellers", pageSize: 10 }),
-      getStorefrontProducts({ sort: "newest", pageSize: 10 }),
-      getStorefrontProducts({ deals: true, pageSize: 10 }),
-      getBrands({ shopOnly: true }),
-    ]);
+  const [categories, bestsellers, newArrivals, deals] = await Promise.all([
+    getCategories(),
+    getStorefrontProducts({ sort: "bestsellers", pageSize: 10 }),
+    getStorefrontProducts({ sort: "newest", pageSize: 10 }),
+    getStorefrontProducts({ deals: true, pageSize: 10 }),
+  ]);
 
   const activeCategories = categories.filter(
     (category) => category.product_count > 0
@@ -311,13 +307,6 @@ export default async function ShopLandingPage({
           />
           <ProductRail products={newArrivals.results} />
         </section>
-      )}
-
-      {/* BRANDS */}
-      {brands.length > 0 && (
-        <div className="border-y border-slate-100 bg-white">
-          <BrandSection brands={brands} />
-        </div>
       )}
 
       {/* BENEFITS */}
