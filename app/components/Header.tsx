@@ -18,7 +18,10 @@ import { getCategories, type StoreCategory } from "@/lib/storefront";
 import { STORE } from "@/lib/storeConfig";
 import AnnouncementBar from "./ui/AnnouncementBar";
 
-const NAV_LINKS = [
+type NavLink = { href: string; label: string; highlight?: boolean };
+
+const NAV_LINKS: NavLink[] = [
+  { href: "/christmas", label: "Christmas Sale", highlight: true },
   { href: "/shop", label: "Shop" },
   { href: "/shop/all?sort=bestsellers", label: "Bestsellers" },
   { href: "/shop/all?deals=true", label: "Deals" },
@@ -214,7 +217,11 @@ export default function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-[13px] font-semibold text-slate-600 transition hover:text-blue-700"
+                className={
+                  link.highlight
+                    ? "inline-flex items-center rounded-full bg-[#C21E38] px-3 py-1 text-[12px] font-bold text-white transition hover:bg-[#A9172F]"
+                    : "text-[13px] font-semibold text-slate-600 transition hover:text-blue-700"
+                }
               >
                 {link.label}
               </Link>
@@ -252,7 +259,11 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                    className={
+                      link.highlight
+                        ? "rounded-xl bg-[#C21E38] px-3 py-2.5 text-sm font-bold text-white hover:bg-[#A9172F]"
+                        : "rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                    }
                   >
                     {link.label}
                   </Link>

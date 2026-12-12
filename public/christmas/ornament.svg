@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" fill="none">
+<defs>
+  <linearGradient id="or-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D273"/><stop offset="1" stop-color="#D0912A"/></linearGradient>
+  <linearGradient id="or-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E23A56"/><stop offset="1" stop-color="#B2122C"/></linearGradient>
+</defs>
+<line x1="60" y1="6" x2="60" y2="46" stroke="#D9C89A" stroke-width="2"/>
+<polygon points="60,40 82,52 82,84 60,96 38,84 38,52" fill="url(#or-brass)" stroke="#B87D1F" stroke-width="2"/>
+<circle cx="60" cy="68" r="13" fill="#0A3D2E"/>
+<circle cx="60" cy="68" r="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2"/>
+<path d="M38 52 q-12 4 -14 14 q14 2 22 -8 z" fill="url(#or-red)"/>
+<path d="M82 52 q12 4 14 14 q-14 2 -22 -8 z" fill="url(#or-red)"/>
+<circle cx="60" cy="44" r="6" fill="url(#or-red)"/>
+</svg>

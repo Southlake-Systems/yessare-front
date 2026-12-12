@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" fill="none">
+<defs>
+  <linearGradient id="tr-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7A4F"/><stop offset="1" stop-color="#14532D"/></linearGradient>
+  <linearGradient id="tr-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D273"/><stop offset="1" stop-color="#D0912A"/></linearGradient>
+</defs>
+<rect x="53" y="118" width="14" height="22" rx="3" fill="#6B4A2B"/>
+<polygon points="60,20 96,70 24,70" fill="url(#tr-green)"/>
+<polygon points="60,48 102,102 18,102" fill="url(#tr-green)"/>
+<polygon points="60,74 108,126 12,126" fill="url(#tr-green)"/>
+<circle cx="60" cy="18" r="8" fill="url(#tr-brass)"/>
+<circle cx="44" cy="92" r="4" fill="#E23A56"/>
+<circle cx="76" cy="86" r="4" fill="url(#tr-brass)"/>
+<circle cx="62" cy="112" r="4" fill="#E23A56"/>
+<circle cx="92" cy="116" r="4" fill="url(#tr-brass)"/>
+<circle cx="28" cy="116" r="4" fill="#57B98A"/>
+</svg>

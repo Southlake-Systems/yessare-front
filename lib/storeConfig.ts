@@ -10,6 +10,7 @@ export const STORE = {
 };
 
 export const ANNOUNCEMENTS = [
+  "Christmas Workshop Sale — five deals on the bench until 25 December",
   "Cash on delivery available across India",
   "Genuine products from 300+ trusted brands",
   "Local delivery in Kollam • Courier across India",

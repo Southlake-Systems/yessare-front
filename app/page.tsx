@@ -9,6 +9,9 @@ import {
 } from "lucide-react";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
+import ChristmasBanner from "@/app/components/christmas/ChristmasBanner";
+import ChristmasHeroBanner from "@/app/components/christmas/ChristmasHeroBanner";
+import ChristmasPopup from "@/app/components/christmas/ChristmasPopup";
 import BrandSection from "@/app/components/brand/BrandSection";
 import HomeSectionBlock from "@/app/components/home/HomeSectionBlock";
 import SectionHeader from "@/app/components/ui/SectionHeader";
@@ -92,8 +95,10 @@ export default async function Home() {
     <div className="min-h-screen bg-white">
       <Header />
 
+      <ChristmasHeroBanner />
+
       {/* HERO */}
-      <section className="relative overflow-hidden bg-[#f8fbff]">
+      <section className="relative overflow-hidden bg-[#f8fbff] lg:hidden">
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -155,6 +160,9 @@ export default async function Home() {
       </section>
 
       <TrustStrip />
+
+      {/* CHRISTMAS SALE */}
+      <ChristmasBanner />
 
       {/* MERCHANDISING SECTIONS (order and content managed in admin) */}
       {sections.map((section) => (
@@ -445,6 +453,8 @@ export default async function Home() {
       </section>
 
       <Footer />
+
+      <ChristmasPopup />
     </div>
   );
 }

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+
+<defs>
+  <linearGradient id="cd-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2E74C0"/><stop offset="1" stop-color="#14508F"/>
+  </linearGradient>
+  <linearGradient id="cd-dark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2A3748"/><stop offset="1" stop-color="#0E1724"/>
+  </linearGradient>
+  <linearGradient id="cd-steel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EEF2F7"/><stop offset="0.5" stop-color="#C4CEDA"/><stop offset="1" stop-color="#95A2B4"/>
+  </linearGradient>
+  <linearGradient id="cd-brass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F6D273"/><stop offset="1" stop-color="#D0912A"/>
+  </linearGradient>
+  <radialGradient id="cd-disc" cx="0.35" cy="0.32" r="0.8">
+    <stop offset="0" stop-color="#F2F5FA"/><stop offset="0.55" stop-color="#C2CBD8"/><stop offset="1" stop-color="#8C99AB"/>
+  </radialGradient>
+</defs>
+<ellipse cx="120" cy="208" rx="82" ry="11" fill="#0B1220" opacity="0.13"/>
+<!-- bit -->
+<rect x="186" y="114" width="42" height="7" rx="3" fill="url(#cd-steel)"/>
+<!-- chuck -->
+<rect x="166" y="104" width="22" height="26" rx="5" fill="url(#cd-steel)"/>
+<!-- body -->
+<rect x="76" y="94" width="98" height="52" rx="15" fill="url(#cd-blue)"/>
+<rect x="76" y="94" width="98" height="52" rx="15" stroke="#0E3E71" stroke-opacity="0.35"/>
+<rect x="86" y="101" width="78" height="9" rx="4" fill="#FFFFFF" opacity="0.18"/>
+<!-- gear collar -->
+<rect x="150" y="100" width="18" height="40" rx="6" fill="url(#cd-dark)"/>
+<!-- grip -->
+<path d="M104 140 L134 140 L126 188 Q125 196 116 196 H104 Q94 196 94 187 L94 164 Q94 148 104 140 Z" fill="url(#cd-dark)"/>
+<!-- trigger -->
+<rect x="96" y="146" width="9" height="22" rx="4" fill="url(#cd-brass)"/>
+<!-- battery -->
+<rect x="96" y="188" width="46" height="22" rx="4" fill="url(#cd-dark)"/>
+<rect x="101" y="192" width="26" height="6" rx="3" fill="#FFFFFF" opacity="0.14"/>
+<path d="M112 194 l5 0 -3 6 5 0 -7 8 2 -6 -5 0 z" fill="url(#cd-brass)"/>
+<!-- vents -->
+<rect x="120" y="114" width="3.5" height="20" rx="1.7" fill="#0B1E33" opacity="0.5"/>
+<rect x="129" y="114" width="3.5" height="20" rx="1.7" fill="#0B1E33" opacity="0.5"/>
+<rect x="138" y="114" width="3.5" height="20" rx="1.7" fill="#0B1E33" opacity="0.5"/>
+<!-- little charger dock -->
+<g transform="translate(0,0)">
+  <rect x="26" y="168" width="48" height="34" rx="6" fill="url(#cd-dark)"/>
+  <rect x="33" y="174" width="34" height="7" rx="3" fill="#0B1220"/>
+  <path d="M52 186 l6 0 -4 12 8 0 -11 16 3 -12 -7 0 z" fill="url(#cd-brass)"/>
+</g>
+</svg>
