@@ -117,8 +117,8 @@ export default function AdminReturnsPage() {
         </p>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <table className="w-full text-sm">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-slate-50 text-left text-[10px] font-black uppercase tracking-wider text-slate-500">
             <tr>
               <th className="px-4 py-3">Return</th>

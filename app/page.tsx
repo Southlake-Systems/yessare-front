@@ -95,7 +95,7 @@ export default async function Home() {
 
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#f8fbff] lg:hidden">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 hidden md:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/shopherotools.png"
@@ -106,28 +106,28 @@ export default async function Home() {
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[560px] max-w-[1600px] items-center px-6 py-16 sm:px-10 lg:px-16">
+        <div className="relative z-10 mx-auto flex max-w-[1600px] items-center px-5 pb-6 pt-8 sm:px-8 md:min-h-[560px] md:px-10 md:py-16 lg:px-16">
           <div className="max-w-[680px]">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700 backdrop-blur">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700 backdrop-blur sm:text-[11px]">
               Kerala&apos;s tools supermarket
             </p>
 
-            <h1 className="text-5xl font-black leading-[0.98] tracking-tight text-slate-950 sm:text-6xl lg:text-[76px]">
+            <h1 className="text-[38px] font-black leading-[1] tracking-tight text-slate-950 sm:text-6xl lg:text-[76px]">
               Everything you need.
               <br />
               <span className="text-blue-600">One place.</span>
             </h1>
 
-            <p className="mt-6 max-w-[560px] text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mt-4 max-w-[560px] text-sm leading-6 text-slate-600 sm:mt-6 sm:text-lg sm:leading-7">
               Professional power tools, industrial equipment and everyday
               essentials from trusted brands — with genuine warranty support and
               cash on delivery.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <Link
                 href="/shop/all"
-                className="group inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-bold text-white shadow-[0_14px_30px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 hover:bg-blue-700"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-bold text-white shadow-[0_14px_30px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 hover:bg-blue-700 sm:h-[52px]"
               >
                 Shop all tools
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -139,19 +139,34 @@ export default async function Home() {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-slate-900 bg-white/90 px-7 text-sm font-bold text-slate-900 backdrop-blur transition hover:-translate-y-0.5 hover:bg-slate-50"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-slate-900 bg-white/90 px-7 text-sm font-bold text-slate-900 backdrop-blur transition hover:-translate-y-0.5 hover:bg-slate-50 sm:h-[52px]"
               >
                 <MessageCircle className="h-4 w-4" />
                 Ask an expert
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold text-slate-700">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[11px] font-semibold text-slate-700 sm:mt-8 sm:gap-x-6 sm:gap-y-3 sm:text-xs">
               <HeroTrust text="Genuine products" />
               <HeroTrust text="300+ brands" />
               <HeroTrust text="COD available" />
             </div>
           </div>
+        </div>
+
+        {/* Tool imagery sits below the copy on phones and tablets so the
+            headline never overlaps the products. From md up it becomes the
+            hero backdrop. */}
+        <div className="relative h-[210px] sm:h-[300px] md:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/shopherotools.png"
+            alt="Professional power tools from Bosch, Makita and DeWalt"
+            className="absolute inset-0 h-full w-full object-cover object-[68%_45%]"
+          />
+          <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#f8fbff] via-[#f8fbff]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#f8fbff] via-[#f8fbff]/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent" />
         </div>
       </section>
 

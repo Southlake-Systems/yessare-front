@@ -900,7 +900,7 @@ export default function BulkUploadPage() {
             </div>
 
             <div className="max-h-96 overflow-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[820px] text-sm">
                 <thead className="sticky top-0 bg-slate-50 text-left text-[10px] font-black uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-5 py-2.5">Row</th>

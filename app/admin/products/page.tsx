@@ -58,13 +58,13 @@ export default function AdminProductsPage() {
   return (
     <div className="min-h-screen bg-[#fafafa] p-4 md:p-8">
       {/* Header */}
-      <div className="flex justify-between mb-8">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Products</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Products</h1>
           <p className="text-gray-500">Manage {count} items</p>
         </div>
         {isAdmin && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/admin/bulk-upload"
               className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-600 hover:bg-slate-50"
@@ -84,8 +84,8 @@ export default function AdminProductsPage() {
       </div>
 
       {/* TABLE */}
-      <div className="bg-white rounded-xl border">
-        <table className="w-full">
+      <div className="overflow-x-auto rounded-xl border bg-white">
+        <table className="w-full min-w-[720px]">
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="p-4 text-left text-xs">Product</th>

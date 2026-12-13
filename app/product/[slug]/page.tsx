@@ -74,7 +74,7 @@ export default async function Page({
   const category = product.categories?.[0];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] antialiased">
+    <div className="min-h-screen bg-[#fafafa] pb-24 antialiased lg:pb-0">
       <Header />
 
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12">

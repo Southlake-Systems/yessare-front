@@ -866,7 +866,7 @@ export default function PhotoInboxPage() {
 
       {/* Bulk bar */}
       {selected.size > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur shadow-2xl">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur shadow-2xl lg:left-72">
           <div className="mx-auto max-w-[1400px] px-6 py-3 flex flex-wrap items-center gap-3">
             <span className="text-xs font-black text-gray-800">
               {selected.size} selected

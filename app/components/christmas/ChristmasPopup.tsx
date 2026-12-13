@@ -67,7 +67,7 @@ export default function ChristmasPopup() {
         aria-modal="true"
         aria-label="Yessare Christmas Power Tools Sale"
         onClick={(event) => event.stopPropagation()}
-        className="xmas-pop relative w-full max-w-[420px] overflow-hidden rounded-3xl bg-[#062A20] shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+        className="xmas-pop relative max-h-[calc(100dvh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-3xl bg-[#062A20] shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
       >
         <button
           ref={closeRef}

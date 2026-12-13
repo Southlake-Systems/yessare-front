@@ -21,8 +21,8 @@ export default function BrandsPage() {
     }, []);
 
     return (
-        <div className="p-8 bg-gray-50 min-h-screen">
-            <div className="flex justify-between items-center mb-8">
+        <div className="min-h-screen bg-gray-50 p-4 sm:p-8">
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Brand Management</h1>
                     <p className="text-sm text-gray-500">Manage your product brands and their display logos.</p>

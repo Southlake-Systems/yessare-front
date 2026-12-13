@@ -509,7 +509,7 @@ export default function AddProductPage() {
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] pb-16 text-sm text-slate-700">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
+      <header className="sticky top-14 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:top-0 lg:z-40">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button

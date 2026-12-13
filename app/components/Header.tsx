@@ -77,11 +77,11 @@ export default function Header() {
             <span className="relative h-11 w-11 overflow-hidden rounded-full border border-slate-100">
               <Image src="/logo.jpeg" alt="Yessare" fill className="object-cover" />
             </span>
-            <span className="hidden leading-none sm:block">
-              <span className="block text-lg font-black tracking-tight text-slate-900">
+            <span className="leading-none">
+              <span className="block text-base font-black tracking-tight text-slate-900 sm:text-lg">
                 Yessare
               </span>
-              <span className="mt-1 block text-[8px] font-bold uppercase tracking-[0.2em] text-slate-500">
+              <span className="mt-1 hidden text-[8px] font-bold uppercase tracking-[0.2em] text-slate-500 sm:block">
                 Tools Supermarket
               </span>
             </span>
@@ -187,7 +187,7 @@ export default function Header() {
           {/* Cart */}
           <Link
             href="/cart"
-            className="relative flex shrink-0 items-center gap-2 text-slate-700 transition hover:text-blue-700"
+            className="relative ml-auto flex shrink-0 items-center gap-2 text-slate-700 transition hover:text-blue-700 sm:ml-0"
             aria-label="Cart"
           >
             <span className="relative">
@@ -234,7 +234,7 @@ export default function Header() {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="border-t border-slate-100 bg-white lg:hidden">
+          <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto border-t border-slate-100 bg-white lg:hidden">
             <div className="space-y-4 px-4 py-4">
               <form onSubmit={submitSearch} className="relative flex h-11">
                 <input

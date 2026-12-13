@@ -233,26 +233,26 @@ export default function EditProductPage() {
   return (
     <>
     <div className="min-h-screen bg-[#f4f6f8] text-sm text-slate-700">
-      <header className="bg-white border-b border-slate-300 px-4 py-3 flex items-center justify-between sticky top-0 z-50">
-        <div className="flex items-center gap-4">
+      <header className="sticky top-14 z-40 flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-white px-4 py-3 lg:top-0 lg:z-50">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             onClick={() => router.back()}
-            className="text-slate-500 hover:text-slate-800 flex items-center gap-1"
+            className="flex items-center gap-1 text-slate-500 hover:text-slate-800"
           >
             <ChevronLeft size={16} /> Back
           </button>
-          <h1 className="font-bold text-lg border-l pl-4 border-slate-300">Edit Product</h1>
+          <h1 className="border-l border-slate-300 pl-3 text-base font-bold sm:pl-4 sm:text-lg">Edit Product</h1>
         </div>
         <button
           onClick={handleSave}
           disabled={saving}
-          className="bg-[#005bae] text-white px-6 py-2 rounded font-semibold text-sm hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+          className="flex items-center gap-2 rounded bg-[#005bae] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:px-6"
         >
           <Save size={16} /> {saving ? "Saving..." : "Save Changes"}
         </button>
       </header>
 
-      <main className="p-6 max-w-7xl mx-auto grid grid-cols-12 gap-6">
+      <main className="mx-auto grid max-w-7xl grid-cols-12 gap-4 p-4 sm:gap-6 sm:p-6">
         {/* LEFT */}
         <div className="col-span-12 lg:col-span-8 space-y-6">
           {/* Basic Information */}
